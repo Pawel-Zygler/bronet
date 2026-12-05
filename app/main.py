@@ -173,9 +173,9 @@ def public_profile(profile: dict, viewer_id: Optional[int]) -> dict:
 @app.on_event("startup")
 async def on_startup() -> None:
     init_db(seed=True)
-    # Symulator jest domyślnie wyłączony: na produkcji w 4 dni zapełnił wolumen bazy (500 MB).
-    # Włączenie wymaga jawnego CHLOPCOIN_SIMULATOR_ENABLED=true.
-    sim_enabled = os.environ.get("CHLOPCOIN_SIMULATOR_ENABLED", "false").lower() in ("1", "true", "yes")
+    # Symulator startuje domyślnie, ale sam się zatrzymuje, gdy baza zajmie
+    # CHLOPCOIN_SIMULATOR_MAX_DB_PCT (domyślnie 20%) wolumenu. Wyłączenie: CHLOPCOIN_SIMULATOR_ENABLED=false.
+    sim_enabled = os.environ.get("CHLOPCOIN_SIMULATOR_ENABLED", "true").lower() in ("1", "true", "yes")
     test_db = os.environ.get("BRONET_DB_PATH", "")
     if sim_enabled and "test" not in test_db.lower():
         await economy_simulator.start()
