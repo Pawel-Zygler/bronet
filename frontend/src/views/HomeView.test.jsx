@@ -20,7 +20,7 @@ const catalog = {
 };
 
 // Stan wyszukiwania trzyma App, więc test owija HomeView minimalnym kontenerem.
-function Harness({ profiles, initialQuery = "", initialMode = "all", compact = false, onOpenProfile = () => {} }) {
+function Harness({ profiles, initialQuery = "", initialMode = "all", compact = false, searchError = "", onOpenProfile = () => {} }) {
   const [query, setQuery] = useState(initialQuery);
   const [mode, setMode] = useState(initialMode);
   return (
@@ -30,7 +30,7 @@ function Harness({ profiles, initialQuery = "", initialMode = "all", compact = f
       skillsCatalog={catalog}
       profiles={profiles}
       isSearching={false}
-      searchError=""
+      searchError={searchError}
       myProfile={null}
       isCompactView={compact}
       onSearchChange={(q, m) => {
@@ -148,5 +148,13 @@ describe("HomeView: widok kompaktowy", () => {
 
     fireEvent.click(item.querySelector(".compact-profile-link"));
     expect(onOpenProfile).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }));
+  });
+});
+
+describe("HomeView: błąd pobierania", () => {
+  it("pokazuje komunikat błędu także bez wpisanego zapytania", () => {
+    render(<Harness profiles={[]} searchError="Internal Server Error" />);
+
+    expect(screen.getByRole("alert").textContent).toContain("Nie udało się pobrać profili");
   });
 });

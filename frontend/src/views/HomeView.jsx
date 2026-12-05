@@ -64,7 +64,7 @@ export function HomeView({
         : "";
 
   const shouldShowResults = Boolean(
-    trimmedQuery || isCompactView || (profiles && profiles.length > 0)
+    trimmedQuery || isCompactView || searchError || (profiles && profiles.length > 0)
   );
 
   const {

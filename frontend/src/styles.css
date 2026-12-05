@@ -7,6 +7,8 @@
   --text-faint: #9e9e9e;
   --border: #e8e8e8;
   --border-focus: #3a3a3a;
+  --surface: #ffffff;
+  --primary: #262626;
   --chip-bg: #f4f4f4;
   --chip-hover: #eaeaea;
   --match-bg: #eef7f1;
@@ -3016,6 +3018,11 @@ html {
 @media (max-width: 980px) {
   .chlopchain-layout {
     flex-direction: column;
+    align-items: stretch;
+  }
+
+  .chlopchain-main-content {
+    width: 100%;
   }
 
   .chlopchain-mobile-bar {
@@ -4902,13 +4909,13 @@ html {
 /* ================= GŁÓWNY UKŁAD STRONY OSIĄGNIĘĆ ================= */
 .achievements-main-layout {
   display: grid;
-  grid-template-columns: 1fr 340px;
+  grid-template-columns: minmax(0, 1fr) 340px;
   gap: 24px;
 }
 
 @media (max-width: 1024px) {
   .achievements-main-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -4957,8 +4964,8 @@ html {
 }
 
 .category-pill:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  background: var(--chip-hover);
+  color: var(--text-strong);
 }
 
 .category-pill.is-active {
@@ -5162,7 +5169,7 @@ html {
   margin: 0 0 2px 0;
   font-size: 1.05rem;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--text-strong);
 }
 
 .sidebar-card-sub {
@@ -5213,7 +5220,7 @@ html {
 .leaderboard-name {
   font-size: 0.85rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--text-strong);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -5233,7 +5240,7 @@ html {
 .leaderboard-pts {
   font-size: 0.82rem;
   font-weight: 800;
-  color: #ffd700;
+  color: #a16207;
 }
 
 .leaderboard-badges {
@@ -5277,7 +5284,7 @@ html {
 .recent-feed-peasant {
   background: none;
   border: none;
-  color: #ffffff;
+  color: var(--text-strong);
   font-weight: 700;
   font-size: 0.78rem;
   cursor: pointer;
@@ -5290,7 +5297,7 @@ html {
 }
 
 .recent-feed-title {
-  color: #ffd700;
+  color: #a16207;
   font-weight: 600;
   font-size: 0.74rem;
 }
@@ -5421,7 +5428,7 @@ html {
   margin-bottom: 14px;
 }
 
-.filter-pill {
+.profile-ach-filter-pills .filter-pill {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: var(--text-muted);
@@ -5433,12 +5440,12 @@ html {
   transition: all 0.15s ease;
 }
 
-.filter-pill:hover {
+.profile-ach-filter-pills .filter-pill:hover {
   background: rgba(255, 255, 255, 0.1);
   color: #ffffff;
 }
 
-.filter-pill.is-active {
+.profile-ach-filter-pills .filter-pill.is-active {
   background: var(--primary);
   border-color: var(--primary);
   color: #ffffff;
