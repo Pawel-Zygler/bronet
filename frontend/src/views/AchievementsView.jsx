@@ -119,14 +119,13 @@ export function AchievementsView({ myProfile, onOpenProfile, onNavigate }) {
         <div className="achievements-hero-glow" aria-hidden="true" />
         <div className="achievements-hero-inner">
           <div className="achievements-hero-title-group">
-            <span className="achievements-crest-icon" aria-hidden="true">🏆</span>
             <div>
               <h2 className="achievements-main-heading">
-                Hala Chwały &amp; Osiągnięcia
+                Osiągnięcia
               </h2>
               <p className="achievements-hero-sub">
-                Prestiżowy system odznaczeń sieci Chłopchain — zdobywaj punkty chwały,
-                odblokowuj kolejne stopnie Pierwszej Pomocy i walcz o nieśmiertelne tytuły <strong>Realm First</strong>!
+                Odznaki za pomaganie innym. Każda daje punkty chwały, a kilka z nich może zdobyć tylko
+                pierwszy chłop na całym serwerze.
               </p>
             </div>
           </div>
@@ -192,13 +191,12 @@ export function AchievementsView({ myProfile, onOpenProfile, onNavigate }) {
         <div className="section-header-row">
           <div>
             <h2 className="section-title">
-              ⚡ Ściana Sławy — Realm Firsts
+              Pierwsi na serwerze
             </h2>
             <p className="section-subtitle">
-              Niepowtarzalne tytuły przyznawane tylko jednemu, pierwszemu chłopu na serwerze!
+              Każdy z tych tytułów dostaje tylko jeden chłop: ten, który zrobi to pierwszy.
             </p>
           </div>
-          <span className="badge-realm-first-legend">👑 Legendarny Prestiż</span>
         </div>
 
         <div className="server-firsts-grid">

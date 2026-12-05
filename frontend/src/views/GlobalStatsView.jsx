@@ -554,23 +554,17 @@ export function GlobalStatsView({ myProfile, onOpenProfile, onNavigate }) {
         <div className="global-stats-title-group">
           <div className="global-stats-badge">
             <span className="chain-pulse-dot" aria-hidden="true" />
-            <span>Ekonomia Blockchain • Chłopchain</span>
+            <span>Księga potwierdzonych pomocy</span>
           </div>
           {isAdmin ? (
             <div className="admin-status-pill" id="admin-indicator-badge">
               🛡️ Administrator Ekonomii ({myProfile?.email || "pawel.zygler@gmail.com"}) — kontrolki aktywne
             </div>
-          ) : (
-            <div className="view-mode-pill" id="guest-indicator-badge">
-              🌐 Tryb podglądu sieci (kontrolki ekonomii zastrzeżone dla administratora)
-            </div>
-          )}
-          <h2 id="stats-heading">Chłopchain — Sieć Wzajemnej Pomocy</h2>
+          ) : null}
+          <h2 id="stats-heading">Księga Chłopchain</h2>
           <p className="global-stats-lead">
-            Zdecentralizowana sieć wzajemnej chłopskiej pomocy. Każdy Chłopocoin (🪙 CC) powstaje
-            wyłącznie w wyniku osiągnięcia <strong>konsensusu 2/2</strong> — gdy obaj chłopi
-            potwierdzą pomyślną pomoc. Wszystkie transakcje są trwale i kryptograficznie zapisane
-            w księdze rozproszonej SHA-256.
+            Każdy wpis to pomoc potwierdzona przez obie strony. Za każdy taki wpis obaj chłopi dostają
+            po 1 Chłopocoinie. Wpisy są połączone skrótami SHA-256, więc nie da się ich po cichu zmienić.
           </p>
         </div>
 
