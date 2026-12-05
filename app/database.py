@@ -213,6 +213,17 @@ def get_connection() -> sqlite3.Connection:
     return conn
 
 
+def check_db_health() -> None:
+    """Szybki zapis-odczyt na bazie; rzuca wyjątek, gdy baza lub wolumen nie działa."""
+    conn = get_connection()
+    try:
+        conn.execute("SELECT 1 FROM profiles LIMIT 1").fetchall()
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute("ROLLBACK")
+    finally:
+        conn.close()
+
+
 @contextmanager
 def get_db():
     conn = get_connection()

@@ -38,6 +38,7 @@ from app.database import (
     get_profile,
     get_skills_catalog,
     init_db,
+    check_db_health,
     is_admin_email,
     list_chat_messages,
     create_chat_message,
@@ -172,7 +173,9 @@ def public_profile(profile: dict, viewer_id: Optional[int]) -> dict:
 @app.on_event("startup")
 async def on_startup() -> None:
     init_db(seed=True)
-    sim_enabled = os.environ.get("CHLOPCOIN_SIMULATOR_ENABLED", "true").lower() in ("1", "true", "yes")
+    # Symulator jest domyślnie wyłączony: na produkcji w 4 dni zapełnił wolumen bazy (500 MB).
+    # Włączenie wymaga jawnego CHLOPCOIN_SIMULATOR_ENABLED=true.
+    sim_enabled = os.environ.get("CHLOPCOIN_SIMULATOR_ENABLED", "false").lower() in ("1", "true", "yes")
     test_db = os.environ.get("BRONET_DB_PATH", "")
     if sim_enabled and "test" not in test_db.lower():
         await economy_simulator.start()
@@ -184,8 +187,15 @@ def on_shutdown() -> None:
 
 
 @app.get("/api/health")
-def health() -> dict:
-    return {"status": "ok"}
+def health(response: Response) -> dict:
+    # Health sprawdza też bazę, żeby awaria wolumenu (np. pełny dysk) była widoczna od razu.
+    try:
+        check_db_health()
+    except Exception as err:
+        response.status_code = 503
+        print(f"Health check: baza niedostepna: {err}")
+        return {"status": "error", "database": "unavailable"}
+    return {"status": "ok", "database": "ok"}
 
 
 @app.get("/api/profiles", response_model=List[ProfileResponse])

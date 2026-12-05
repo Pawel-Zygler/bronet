@@ -86,3 +86,9 @@ Wymagany secret w repo: `RAILWAY_TOKEN` (GitHub → Settings → Secrets and var
 ```bash
 railway up --ci -m "Opis zmian"
 ```
+
+### Symulator ekonomii Chłopchain
+
+Symulator jest **domyślnie wyłączony**. Włącza go `CHLOPCOIN_SIMULATOR_ENABLED=true`, a `CHLOPCOIN_SIMULATOR_MAX_BLOCKS` (domyślnie `10000`, `0` = bez limitu) ogranicza liczbę bloków, po której przestaje wybijać nowe. Bez limitu symulator wybijał 1–5 bloków na sekundę i w listopadzie 2026 zapełnił 500 MB wolumen bazy w 4 dni, przez co całe API zwracało 500 (`disk I/O error`).
+
+`/api/health` sprawdza też bazę i zwraca 503, gdy jest niedostępna.
