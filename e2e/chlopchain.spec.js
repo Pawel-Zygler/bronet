@@ -68,7 +68,7 @@ test.describe("Zakładka Chłopchain (/chlopchain) & Ekonomia", () => {
       await page.goto("/chlopchain");
       await expect(page.locator("#global-stats-container")).toBeVisible();
       await expect(page.locator("#chlopchain-sidebar")).toHaveCount(0);
-      await expect(page.locator("#guest-indicator-badge")).toBeVisible();
+      await expect(page.locator("#admin-indicator-badge")).toHaveCount(0);
 
       // 2. Utworzenie konta administratora (pawel.zygler@gmail.com) i logowanie
       const adminEmail = "pawel.zygler@gmail.com";

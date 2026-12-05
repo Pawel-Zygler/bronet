@@ -18,13 +18,13 @@ test.describe("Zakładka Osiągnięcia (/osiagniecia)", () => {
       // 2. Weryfikacja elementów globalnej Hali Chwały
       const hero = page.locator("#achievements-hero");
       await expect(hero).toBeVisible();
-      await expect(hero).toContainText("Hala Chwały & Osiągnięcia");
+      await expect(hero).toContainText("Osiągnięcia");
       await expect(page.locator("#achievements-stats-grid")).toBeVisible();
 
       // Ściana Sławy: Realm Firsts
       const sfWall = page.locator("#server-firsts-wall");
       await expect(sfWall).toBeVisible();
-      await expect(sfWall).toContainText("Realm Firsts");
+      await expect(sfWall).toContainText("Pierwsi na serwerze");
       await expect(page.locator("#sf-card-server_first_10")).toBeVisible();
 
       // Spotlight Billboard hot 200

@@ -14,7 +14,7 @@ test.describe("Zakładka Rankingi (/rankingi)", () => {
       await expect(page.locator("#community-tab-rankings")).toHaveAttribute("aria-current", "page");
 
       await expect(page).toHaveURL("/rankingi");
-      await expect(page.locator("#rankings-heading")).toHaveText("Rankingi Pomocnych Chłopów");
+      await expect(page.locator("#rankings-heading")).toHaveText("Najbardziej pomocni chłopi");
       await expect(page.locator("#rankings-container")).toBeVisible();
 
       // Tabela rankingu jest widoczna i zawiera pozycje

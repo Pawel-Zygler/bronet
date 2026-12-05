@@ -1,0 +1,358 @@
+/* Społeczność i osiągnięcia: jeden jasny styl spójny z resztą aplikacji.
+   Nadpisuje stary ciemny motyw "Hali Chwały" ze styles.css. */
+
+/* ---------- Osiągnięcia: nagłówek ---------- */
+#achievements-view .achievements-hero-card,
+#view-detail .profile-ach-hero-card,
+#achievements-view .billboard-spotlight-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: none;
+}
+
+#achievements-view .achievements-hero-glow {
+  display: none;
+}
+
+#achievements-view .achievements-main-heading,
+#view-detail .profile-ach-hero-title,
+#achievements-view .billboard-title {
+  color: var(--ink);
+  text-shadow: none;
+}
+
+#achievements-view .achievements-hero-sub,
+#view-detail .profile-ach-hero-sub,
+#achievements-view .billboard-desc,
+#achievements-view .billboard-progress-labels,
+#achievements-view .billboard-label {
+  color: var(--muted);
+}
+
+#achievements-view .ach-stat-chip {
+  background: var(--wash);
+  border: 1px solid transparent;
+}
+
+#achievements-view .ach-stat-value,
+#achievements-view .my-ach-title,
+#view-detail .profile-ach-progress-header strong {
+  color: var(--ink);
+}
+
+#achievements-view .ach-stat-label,
+#view-detail .profile-ach-points-label {
+  color: var(--muted);
+}
+
+#achievements-view .my-achievements-banner {
+  border-top: 1px solid var(--line);
+}
+
+#achievements-view .my-ach-points,
+#view-detail .profile-ach-pct,
+#view-detail .profile-ach-points-val,
+#achievements-view .billboard-leader-btn {
+  color: var(--coin-text);
+  text-shadow: none;
+}
+
+#achievements-view .my-ach-progress-bar-wrap,
+#view-detail .profile-ach-bar-track,
+#achievements-view .billboard-progress-bar {
+  background: var(--wash);
+  border: none;
+}
+
+#achievements-view .my-ach-progress-bar-fill,
+#view-detail .profile-ach-bar-fill,
+#achievements-view .billboard-progress-fill {
+  background: var(--coin-dot);
+  box-shadow: none;
+}
+
+#achievements-view .billboard-points-pill {
+  border: none;
+  background: var(--coin-bg);
+  color: var(--coin-text);
+}
+
+#achievements-view .billboard-body {
+  background: var(--wash);
+}
+
+/* ---------- Pierwsi na serwerze ---------- */
+#achievements-view .badge-realm-first-legend {
+  background: var(--coin-bg);
+  color: var(--coin-text);
+  box-shadow: none;
+}
+
+#achievements-view .server-first-card,
+#achievements-view .server-first-card.is-unclaimed {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--coin-dot);
+  box-shadow: none;
+  animation: none;
+}
+
+#achievements-view .server-first-card.is-unclaimed {
+  border-top-style: dashed;
+}
+
+#achievements-view .sf-icon-medallion,
+#achievements-view .server-first-card.is-unclaimed .sf-icon-medallion {
+  background: var(--wash);
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+#achievements-view .sf-badge,
+#achievements-view .server-first-card.is-unclaimed .sf-badge {
+  color: var(--coin-text);
+}
+
+#achievements-view .sf-title {
+  color: var(--ink);
+}
+
+#achievements-view .sf-points-shield,
+#achievements-view .server-first-card.is-unclaimed .sf-points-shield,
+#achievements-view .ach-points-shield {
+  border: none;
+  background: var(--coin-bg);
+  color: var(--coin-text);
+  box-shadow: none;
+}
+
+#achievements-view .ach-points-shield .label {
+  color: var(--coin-text);
+}
+
+#achievements-view .sf-desc,
+#achievements-view .ach-card-desc,
+#view-detail .p-ach-desc {
+  color: var(--muted);
+}
+
+#achievements-view .sf-status-footer,
+#achievements-view .ach-card-bottom,
+#view-detail .p-ach-footer {
+  border-top-color: var(--line);
+}
+
+#achievements-view .sf-claimed-label,
+#achievements-view .sf-claimed-date,
+#achievements-view .ach-card-bottom {
+  color: var(--muted-2);
+}
+
+#achievements-view .sf-claimer-btn,
+#achievements-view .ach-first-claimer strong {
+  color: var(--ink);
+}
+
+#achievements-view .sf-unclaimed-box {
+  color: var(--coin-text);
+}
+
+/* ---------- Katalog odznak ---------- */
+#achievements-view .category-pill {
+  background: var(--wash);
+  border: 1px solid transparent;
+  color: var(--ink-soft);
+}
+
+#achievements-view .category-pill:hover {
+  background: var(--line);
+  color: var(--ink);
+}
+
+#achievements-view .category-pill.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+#achievements-view .achievement-card,
+#achievements-view .achievement-card.is-my-unlocked,
+#view-detail .profile-ach-card.is-unlocked,
+#view-detail .profile-ach-card.is-locked {
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
+#achievements-view .achievement-card.is-my-unlocked,
+#view-detail .profile-ach-card.is-unlocked {
+  border-color: #e6d08a;
+  background: #fffdf5;
+}
+
+#view-detail .profile-ach-card.is-locked {
+  opacity: 0.75;
+}
+
+#achievements-view .achievement-card.rarity-common { border-left: 4px solid #94a3b8; }
+#achievements-view .achievement-card.rarity-rare { border-left: 4px solid #3b82f6; }
+#achievements-view .achievement-card.rarity-epic { border-left: 4px solid #a855f7; }
+#achievements-view .achievement-card.rarity-legendary { border-left: 4px solid #f97316; }
+#achievements-view .achievement-card.rarity-realm_first { border-left: 4px solid var(--coin-dot); }
+
+#achievements-view .ach-icon-box {
+  background: var(--wash);
+}
+
+#achievements-view .ach-card-title,
+#view-detail .p-ach-title {
+  color: var(--ink);
+}
+
+#achievements-view .ach-rarity-badge.rarity-common { background: #f1f5f9; color: #334155; }
+#achievements-view .ach-rarity-badge.rarity-rare { background: #dbeafe; color: #1e3a8a; }
+#achievements-view .ach-rarity-badge.rarity-epic { background: #f3e8ff; color: #581c87; }
+#achievements-view .ach-rarity-badge.rarity-legendary { background: #ffedd5; color: #7c2d12; }
+#achievements-view .ach-rarity-badge.rarity-realm_first { background: var(--coin-bg); color: var(--coin-text); }
+
+#achievements-view .ach-sf-tag {
+  background: var(--coin-bg);
+  color: var(--coin-text);
+}
+
+#achievements-view .ach-unlocked-tag,
+#view-detail .p-ach-badge,
+#view-detail .p-ach-date {
+  background: var(--helps-bg);
+  color: var(--helps-text);
+}
+
+#view-detail .p-ach-badge.locked-badge,
+#view-detail .p-ach-points.locked-points {
+  background: transparent;
+  color: var(--muted-2);
+}
+
+#view-detail .p-ach-points {
+  color: var(--coin-text);
+}
+
+#view-detail .p-ach-claimed-notice {
+  color: #b91c1c;
+}
+
+/* ---------- Boczne karty: ranking chwały i ostatnie odznaki ---------- */
+#achievements-view .achievements-sidebar-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
+#achievements-view .leaderboard-item {
+  background: var(--wash);
+}
+
+#achievements-view .leaderboard-item:hover {
+  background: var(--line);
+}
+
+#achievements-view .leaderboard-item.is-current-user {
+  background: var(--coin-bg);
+  border-color: #e6d08a;
+}
+
+#achievements-view .recent-feed-item {
+  border-bottom-color: var(--line);
+}
+
+/* ---------- Filtry na profilu ---------- */
+#view-detail .profile-ach-filter-pills .filter-pill {
+  background: var(--wash);
+  border: 1px solid transparent;
+  color: var(--ink-soft);
+}
+
+#view-detail .profile-ach-filter-pills .filter-pill:hover {
+  background: var(--line);
+  color: var(--ink);
+}
+
+#view-detail .profile-ach-filter-pills .filter-pill.is-active {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* ---------- Księga Chłopchain ---------- */
+.global-stats-view .economy-engine-card {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: none;
+}
+
+.global-stats-view .engine-card-title,
+.global-stats-view .engine-card-desc strong,
+.global-stats-view .mini-val {
+  color: var(--ink);
+}
+
+.global-stats-view .engine-card-desc,
+.global-stats-view .engine-progress-labels,
+.global-stats-view .mini-label {
+  color: var(--muted);
+}
+
+.global-stats-view .engine-progress-labels strong {
+  color: var(--ink);
+}
+
+.global-stats-view .engine-cycle-badge {
+  background: var(--wash);
+  border-color: transparent;
+  color: var(--ink-soft);
+}
+
+.global-stats-view .engine-live-indicator {
+  background: var(--helps-bg);
+  border-color: transparent;
+  color: var(--helps-text);
+}
+
+.global-stats-view .engine-live-pulse {
+  background: #16a34a;
+}
+
+.global-stats-view .engine-progress-track {
+  background: var(--wash);
+}
+
+.global-stats-view .engine-progress-fill {
+  background: var(--ink);
+}
+
+.global-stats-view .engine-metrics-row {
+  border-top-color: var(--line);
+}
+
+.global-stats-view .status-online {
+  color: #15803d;
+}
+
+.global-stats-view .global-stats-badge,
+.rankings-view .rankings-badge {
+  background: var(--wash);
+  color: var(--ink-soft);
+  border-color: transparent;
+}
+
+/* Tabele księgi przewijają się w poziomie zamiast ucinać ostatnią kolumnę. */
+.global-stats-view .table-responsive {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.global-stats-view {
+  min-width: 0;
+}
