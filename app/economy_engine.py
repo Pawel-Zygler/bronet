@@ -2,6 +2,7 @@ import asyncio
 import hashlib
 import json
 import logging
+import os
 import random
 import time
 from datetime import datetime, timezone
@@ -16,6 +17,14 @@ from app.database import (
 )
 
 logger = logging.getLogger("bronet.economy_engine")
+
+
+def _max_simulated_blocks() -> int:
+    """Twardy limit bloków, powyżej którego symulator przestaje wybijać nowe (0 = bez limitu)."""
+    try:
+        return max(0, int(os.environ.get("CHLOPCOIN_SIMULATOR_MAX_BLOCKS", "10000")))
+    except ValueError:
+        return 10000
 
 
 class ChlopchainEconomySimulator:
@@ -188,6 +197,17 @@ class ChlopchainEconomySimulator:
                         "transactions_count": 0,
                         "status": "not_enough_profiles",
                     }
+
+                # Limit rozmiaru księgi: bez niego symulator rośnie bez końca i zapełnia wolumen bazy
+                max_blocks = _max_simulated_blocks()
+                if max_blocks:
+                    last_idx = conn.execute("SELECT MAX(block_index) AS m FROM chlopocoin_blocks").fetchone()["m"] or 0
+                    if last_idx >= max_blocks:
+                        return {
+                            "transactions_count": 0,
+                            "status": "block_limit_reached",
+                            "max_blocks": max_blocks,
+                        }
 
                 # 2. Wczytaj obecny stan cyklu i puli
                 state = self._load_state(conn)
