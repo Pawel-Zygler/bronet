@@ -76,6 +76,17 @@ export function MatchingView({
   const theyHelpMatches = matchesData ? matchesData.they_help_me || [] : [];
   const iHelpMatches = matchesData ? matchesData.i_help_them || [] : [];
 
+  // Po wczytaniu dopasowań otwórz pierwszą niepustą kategorię zamiast pustej „Wymiany 1:1”.
+  const [autoPicked, setAutoPicked] = useState(false);
+  useEffect(() => {
+    if (!matchesData || autoPicked) return;
+    setAutoPicked(true);
+    if (mutualMatches.length === 0) {
+      if (theyHelpMatches.length > 0) setActiveCategory("they_help_me");
+      else if (iHelpMatches.length > 0) setActiveCategory("i_help_them");
+    }
+  }, [matchesData, autoPicked, mutualMatches.length, theyHelpMatches.length, iHelpMatches.length]);
+
   const currentList =
     activeCategory === "mutual"
       ? mutualMatches
@@ -91,19 +102,28 @@ export function MatchingView({
       className={`view view-animate ${isCompactView ? "is-compact-mode" : ""}`}
       aria-labelledby="matching-heading"
     >
-      <div className={`hero ${isCompactView ? "is-compact" : ""}`}>
-        <h1 className="hero-title" id="matching-heading">
-          Chłop Help Auto-Matching
+      {onNavigate && (
+        <a
+          href="/"
+          className="back-link"
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            onNavigate("/");
+          }}
+        >
+          ← Wróć do wyszukiwarki
+        </a>
+      )}
+      <header className="page-header">
+        <h1 className="page-title" id="matching-heading">
+          Dopasowani do Ciebie
         </h1>
-        {!isCompactView && (
-          <p className="hero-subtitle">
-            automatyczne dopasowanie chłopów po ich preferencjach
-            <br />
-            <br />
-            chłop za chłopa. wymiana 1:1 bez pośredników i bez ściemy.
-          </p>
-        )}
-      </div>
+        <p className="page-lead">
+          Chłopi, którzy umieją to, czego szukasz, albo szukają tego, co Ty umiesz. Wymiana 1:1 bez
+          pośredników.
+        </p>
+      </header>
 
       {!myProfile && (
         <div className="matching-auth-prompt" role="region" aria-label="Wybór profilu do dopasowań">
@@ -176,7 +196,7 @@ export function MatchingView({
           className={`matching-tab-btn ${activeCategory === "mutual" ? "is-active" : ""}`}
           onClick={() => setActiveCategory("mutual")}
         >
-          🤝 Wzajemna pomoc 1:1 ({mutualMatches.length})
+          Wymiana 1:1 ({mutualMatches.length})
         </button>
         <button
           type="button"
@@ -186,7 +206,7 @@ export function MatchingView({
           className={`matching-tab-btn ${activeCategory === "they_help_me" ? "is-active" : ""}`}
           onClick={() => setActiveCategory("they_help_me")}
         >
-          📥 Mogą pomóc ({theyHelpMatches.length})
+          Pomogą Ci ({theyHelpMatches.length})
         </button>
         <button
           type="button"
@@ -196,7 +216,7 @@ export function MatchingView({
           className={`matching-tab-btn ${activeCategory === "i_help_them" ? "is-active" : ""}`}
           onClick={() => setActiveCategory("i_help_them")}
         >
-          📤 Możesz pomóc ({iHelpMatches.length})
+          Ty pomożesz ({iHelpMatches.length})
         </button>
       </div>
       {onToggleCompactView && (
@@ -218,7 +238,7 @@ export function MatchingView({
             <>
               Brak pełnych dopasowań wzajemnych 1:1 w tym momencie.
               <br />
-              Sprawdź zakładki <strong>„Mogą pomóc”</strong> lub dodaj więcej umiejętności w swoim
+              Sprawdź zakładkę <strong>„Pomogą Ci”</strong> lub dodaj więcej umiejętności w swoim
               profilu!
             </>
           ) : activeCategory === "they_help_me" ? (
@@ -371,7 +391,7 @@ export function MatchingView({
                     </h3>
                   </div>
                   {isMutual ? (
-                    <span className="badge badge-mutual">🤝 Wzajemna pomoc 1:1</span>
+                    <span className="badge badge-mutual">Wymiana 1:1</span>
                   ) : they_can_help_with && they_can_help_with.length > 0 ? (
                     <span className="badge badge-helps-me">Może Ci pomóc</span>
                   ) : (
