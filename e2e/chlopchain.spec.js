@@ -8,9 +8,10 @@ test.describe("Zakładka Chłopchain (/chlopchain) & Ekonomia", () => {
     async ({ page }) => {
       // 1. Otwarcie strony głównej i kliknięcie 'Chłopchain' w nawigacji
       await page.goto("/");
-      const chlopchainLink = page.locator("#nav-link-chlopchain");
+      await page.locator("#nav-link-community").click();
+      const chlopchainLink = page.locator("#community-tab-chlopchain");
       await expect(chlopchainLink).toBeVisible();
-      await expect(chlopchainLink).toHaveText("Chłopchain");
+      await expect(chlopchainLink).toHaveText("Księga Chłopchain");
       await chlopchainLink.click();
 
       // 2. Weryfikacja URL i nagłówka
@@ -86,7 +87,7 @@ test.describe("Zakładka Chłopchain (/chlopchain) & Ekonomia", () => {
       await page.locator("#login-email").fill(adminEmail);
       await page.locator("#login-password").fill(adminPw);
       await page.locator("#login-password").press("Enter");
-      await expect(page.locator(".desktop-nav")).toContainText("Admin");
+      await expect(page.locator("#profile-menu-button")).toContainText("Admin");
 
       // 3. Przejście do Chłopchain przez Administratora -> Sidebar jest widoczny
       await page.goto("/chlopchain");

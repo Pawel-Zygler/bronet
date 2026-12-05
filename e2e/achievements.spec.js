@@ -7,7 +7,9 @@ test.describe("Zakładka Osiągnięcia (/osiagniecia)", () => {
     async ({ page, createProfile }) => {
       // 1. Sprawdzenie linku w Topbarze i przejście do globalnej Hali Chwały & Osiągnięć
       await page.goto("/");
-      const achNavLink = page.locator("#nav-link-achievements");
+      // Osiągnięcia są zakładką sekcji Społeczność
+      await page.locator("#nav-link-community").click();
+      const achNavLink = page.locator("#community-tab-achievements");
       await expect(achNavLink).toBeVisible();
       await expect(achNavLink).toContainText("Osiągnięcia");
       await achNavLink.click();

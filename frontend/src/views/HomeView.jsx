@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { ProfileCard } from "../components/ProfileCard";
 import { normalizeText } from "../utils/text";
 import { paginate } from "../utils/pagination";
+import { ViewModeToggle } from "../components/ViewModeToggle";
 
 export function HomeView({
   searchQuery,
@@ -12,9 +13,11 @@ export function HomeView({
   searchError,
   myProfile,
   isCompactView,
+  onToggleCompactView,
   onSearchChange,
   onSearchSubmit,
   onOpenProfile,
+  onNavigate,
 }) {
   const inputRef = useRef(null);
   const resultsRef = useRef(null);
@@ -197,8 +200,30 @@ export function HomeView({
         )}
       </div>
 
+      {myProfile && onNavigate && (
+        <a
+          href="/dopasowania"
+          id="link-matches"
+          className="matches-callout"
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            onNavigate("/dopasowania");
+          }}
+        >
+          <span>
+            <strong>Dopasowani do Ciebie</strong>
+            <span className="matches-callout-sub">
+              Kto pomoże Ci w tym, czego szukasz, i komu Ty możesz pomóc
+            </span>
+          </span>
+          <span aria-hidden="true">→</span>
+        </a>
+      )}
+
       {shouldShowResults && (
         <div className={`search-results-wrap ${isSearching ? "is-loading" : ""}`}>
+          <div className="results-toolbar">
           <div ref={resultsRef} className="results-header" role="status" aria-live="polite">
             <span className="results-count">
               {isSearching && profiles.length === 0
@@ -217,6 +242,10 @@ export function HomeView({
                   ? `Wszystkie profile (${modeLabel})`
                   : "Wszystkie profile w bazie"}
             </span>
+          </div>
+          {onToggleCompactView && (
+            <ViewModeToggle isCompactView={isCompactView} onToggle={onToggleCompactView} />
+          )}
           </div>
 
           {searchError ? (

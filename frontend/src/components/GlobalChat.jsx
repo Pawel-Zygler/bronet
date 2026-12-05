@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { apiGet, apiSend } from "../api";
 
-export function GlobalChat({ myProfile, onOpenProfile, directPartner, onClearDirectPartner }) {
+export function GlobalChat({ myProfile, onOpenProfile, directPartner, onClearDirectPartner, variant = "floating" }) {
+  const isPage = variant === "page";
   const [isOpen, setIsOpen] = useState(() => {
+    if (isPage) return true;
     try {
       const saved = localStorage.getItem("bronet_global_chat_open");
       if (saved !== null) return saved === "true";
@@ -42,6 +44,11 @@ export function GlobalChat({ myProfile, onOpenProfile, directPartner, onClearDir
 
   const messagesEndRef = useRef(null);
   const dmMessagesEndRef = useRef(null);
+  // Przewija tylko listę wiadomości, nie całą stronę (scrollIntoView przewijał też okno).
+  const scrollListToEnd = (endRef) => {
+    const list = endRef.current?.parentElement;
+    if (list) list.scrollTop = list.scrollHeight;
+  };
   const inputRef = useRef(null);
   const dmInputRef = useRef(null);
   const lastKnownGlobalIdRef = useRef(0);
@@ -196,14 +203,14 @@ export function GlobalChat({ myProfile, onOpenProfile, directPartner, onClearDir
   // Auto-scroll global messages
   useEffect(() => {
     if (isOpen && activeTab === "global") {
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      scrollListToEnd(messagesEndRef);
     }
   }, [messages, isOpen, activeTab]);
 
   // Auto-scroll DM messages
   useEffect(() => {
     if (isOpen && activeTab === "dm" && selectedPartner) {
-      dmMessagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      scrollListToEnd(dmMessagesEndRef);
     }
   }, [dmMessages, isOpen, activeTab, selectedPartner]);
 
@@ -267,7 +274,7 @@ export function GlobalChat({ myProfile, onOpenProfile, directPartner, onClearDir
       setMessages((prev) => [...prev, created]);
       lastKnownGlobalIdRef.current = Math.max(lastKnownGlobalIdRef.current, created.id);
       setTimeout(() => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+        scrollListToEnd(messagesEndRef);
       }, 50);
     } catch (err) {
       setErrorMsg(err?.message || "Błąd wysyłania.");
@@ -293,7 +300,7 @@ export function GlobalChat({ myProfile, onOpenProfile, directPartner, onClearDir
       setDmInputValue("");
       setDmMessages((prev) => [...prev, created]);
       setTimeout(() => {
-        dmMessagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+        scrollListToEnd(dmMessagesEndRef);
       }, 50);
       fetchConversations();
     } catch (err) {
@@ -368,12 +375,12 @@ export function GlobalChat({ myProfile, onOpenProfile, directPartner, onClearDir
 
   return (
     <aside
-      className={`global-chat-widget ${isOpen ? "is-open" : "is-collapsed"}`}
+      className={`global-chat-widget ${isOpen ? "is-open" : "is-collapsed"} ${isPage ? "is-page" : ""}`}
       id="global-chat-widget"
       aria-label="Chłopczat i wiadomości"
     >
       {/* Pływający przycisk rozwijania (gdy zminimalizowany) */}
-      {!isOpen && (
+      {!isOpen && !isPage && (
         <button
           type="button"
           id="btn-open-global-chat"
@@ -397,7 +404,8 @@ export function GlobalChat({ myProfile, onOpenProfile, directPartner, onClearDir
       {/* Okno czatu (responsywne na komputerze i telefonie) */}
       {isOpen && (
         <div className="chat-window chat-responsive-window" id="chat-window-content">
-          {/* Główna belka nagłówkowa */}
+          {/* Główna belka nagłówkowa (tylko w pływającym oknie; strona Wiadomości ma własny nagłówek) */}
+          {!isPage && (
           <div className="chat-window-header">
             <div className="chat-header-title-group">
               <span className="chat-header-icon" aria-hidden="true">💬</span>
@@ -422,8 +430,9 @@ export function GlobalChat({ myProfile, onOpenProfile, directPartner, onClearDir
               </button>
             </div>
           </div>
+          )}
 
-          {/* Przełącznik zakładek: [💬 Chłopczat] | [✉️ Prywatne (DM)] */}
+          {/* Przełącznik zakładek: [💬 Chłopczat] | [Prywatne] */}
           <div className="chat-tabs-bar" role="tablist">
             <button
               type="button"
@@ -436,7 +445,7 @@ export function GlobalChat({ myProfile, onOpenProfile, directPartner, onClearDir
                 setGlobalUnreadCount(0);
               }}
             >
-              💬 Chłopczat
+              Chłopczat
               {globalUnreadCount > 0 && (
                 <span className="chat-tab-badge">+{globalUnreadCount}</span>
               )}
@@ -457,7 +466,7 @@ export function GlobalChat({ myProfile, onOpenProfile, directPartner, onClearDir
                 }
               }}
             >
-              ✉️ Prywatne (DM)
+              Prywatne
               {dmUnreadCount > 0 && (
                 <span className="chat-tab-badge" id="chat-dm-unread-badge">
                   {dmUnreadCount}

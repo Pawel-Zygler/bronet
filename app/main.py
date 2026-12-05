@@ -598,6 +598,8 @@ def redirect_statystyki() -> RedirectResponse:
 @app.get("/dopasowania", include_in_schema=False)
 @app.get("/chlopchain", include_in_schema=False)
 @app.get("/rankingi", include_in_schema=False)
+@app.get("/wiadomosci", include_in_schema=False)
+@app.get("/spolecznosc", include_in_schema=False)
 @app.get("/osiagniecia", include_in_schema=False)
 @app.get("/achievements", include_in_schema=False)
 @app.get("/profil", include_in_schema=False)

@@ -565,7 +565,7 @@ export function GlobalStatsView({ myProfile, onOpenProfile, onNavigate }) {
               🌐 Tryb podglądu sieci (kontrolki ekonomii zastrzeżone dla administratora)
             </div>
           )}
-          <h1 id="stats-heading">Chłopchain — Sieć Wzajemnej Pomocy</h1>
+          <h2 id="stats-heading">Chłopchain — Sieć Wzajemnej Pomocy</h2>
           <p className="global-stats-lead">
             Zdecentralizowana sieć wzajemnej chłopskiej pomocy. Każdy Chłopocoin (🪙 CC) powstaje
             wyłącznie w wyniku osiągnięcia <strong>konsensusu 2/2</strong> — gdy obaj chłopi
@@ -787,24 +787,6 @@ export function GlobalStatsView({ myProfile, onOpenProfile, onNavigate }) {
             <span className="kpi-subtext">Oczekują na drugi podpis (1/2)</span>
           </div>
         </div>
-      </div>
-
-      {/* Baner informujący o nowej dedykowanej zakładce Rankingi */}
-      <div className="rankings-cta-banner">
-        <div className="cta-banner-content">
-          <span className="cta-banner-badge" aria-hidden="true">🏆 NOWA ZAKŁADKA</span>
-          <div className="cta-banner-text">
-            <strong>Szukasz rankingu najbardziej pomocnych chłopów?</strong>
-            <p>Sprawdź dedykowaną zakładkę <strong>Rankingi</strong> z podium, filtrami miast i pełną listą liderów.</p>
-          </div>
-        </div>
-        <button
-          type="button"
-          className="btn btn-primary btn-sm btn-open-rankings"
-          onClick={() => onNavigate("/rankingi")}
-        >
-          Otwórz Rankingi →
-        </button>
       </div>
 
       {/* Nawigacja po podsekcjach */}

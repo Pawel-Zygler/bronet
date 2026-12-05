@@ -61,7 +61,8 @@ test.describe("Zakładka Profil (/profil) & Profil Chłopa (/profil/:id)", () =>
         await expect(page.locator(".profile-card .card-name", { hasText: testName })).toBeVisible();
 
         // 4. Wylogowanie i ponowne zalogowanie klawiszem Enter
-        await page.locator(".desktop-nav").getByRole("button", { name: "Wyloguj" }).click();
+        await page.locator("#profile-menu-button").click();
+        await page.getByRole("menuitem", { name: "Wyloguj" }).click();
         await page.goto("/profil");
         await expect(page.locator("#login-form")).toBeVisible();
 

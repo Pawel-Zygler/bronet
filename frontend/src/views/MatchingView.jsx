@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { apiGet } from "../api";
+import { ViewModeToggle } from "../components/ViewModeToggle";
 
 export function MatchingView({
   myProfile,
   isCompactView,
+  onToggleCompactView,
   onOpenProfile,
   onNavigate,
   profiles = [],
@@ -164,6 +166,7 @@ export function MatchingView({
         </div>
       )}
 
+      <div className="results-toolbar">
       <div className="matching-category-nav" role="tablist" aria-label="Kategorie dopasowań">
         <button
           type="button"
@@ -195,6 +198,10 @@ export function MatchingView({
         >
           📤 Możesz pomóc ({iHelpMatches.length})
         </button>
+      </div>
+      {onToggleCompactView && (
+        <ViewModeToggle isCompactView={isCompactView} onToggle={onToggleCompactView} />
+      )}
       </div>
 
       {isLoading ? (

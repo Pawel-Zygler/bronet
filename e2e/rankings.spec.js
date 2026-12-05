@@ -6,10 +6,12 @@ test.describe("Zakładka Rankingi (/rankingi)", () => {
     { tag: ["@regression"] },
     async ({ page }) => {
       await page.goto("/");
-      const rankingsLink = page.locator("#nav-link-rankings");
-      await expect(rankingsLink).toBeVisible();
-      await expect(rankingsLink).toHaveText("Rankingi");
-      await rankingsLink.click();
+      // Społeczność otwiera się na zakładce Ranking
+      const communityLink = page.locator("#nav-link-community");
+      await expect(communityLink).toBeVisible();
+      await expect(communityLink).toHaveText("Społeczność");
+      await communityLink.click();
+      await expect(page.locator("#community-tab-rankings")).toHaveAttribute("aria-current", "page");
 
       await expect(page).toHaveURL("/rankingi");
       await expect(page.locator("#rankings-heading")).toHaveText("Rankingi Pomocnych Chłopów");
