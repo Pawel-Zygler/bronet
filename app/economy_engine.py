@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import random
+import shutil
 import time
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Set, Tuple
@@ -11,6 +12,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 from app.database import (
     BLOCKCHAIN_LOCK,
     get_connection,
+    get_db_path,
     update_cached_balances,
     evaluate_achievements_for_profile,
     update_billboard_leader_state,
@@ -19,12 +21,30 @@ from app.database import (
 logger = logging.getLogger("bronet.economy_engine")
 
 
-def _max_simulated_blocks() -> int:
-    """Twardy limit bloków, powyżej którego symulator przestaje wybijać nowe (0 = bez limitu)."""
+def _max_db_pct() -> float:
+    """Procent wolumenu, jaki może zająć baza, zanim symulator się zatrzyma (0 = bez limitu)."""
     try:
-        return max(0, int(os.environ.get("CHLOPCOIN_SIMULATOR_MAX_BLOCKS", "10000")))
+        return max(0.0, float(os.environ.get("CHLOPCOIN_SIMULATOR_MAX_DB_PCT", "20")))
     except ValueError:
-        return 10000
+        return 20.0
+
+
+def db_volume_usage_pct() -> float:
+    """Ile procent pojemności wolumenu zajmują pliki bazy (bronet.db + -wal + -shm)."""
+    db_path = get_db_path()
+    db_bytes = 0
+    for suffix in ("", "-wal", "-shm"):
+        try:
+            db_bytes += os.path.getsize(f"{db_path}{suffix}")
+        except OSError:
+            pass
+    total = shutil.disk_usage(db_path.parent).total
+    return 100.0 * db_bytes / total if total else 0.0
+
+
+def db_limit_reached() -> bool:
+    limit = _max_db_pct()
+    return bool(limit) and db_volume_usage_pct() >= limit
 
 
 class ChlopchainEconomySimulator:
@@ -198,16 +218,20 @@ class ChlopchainEconomySimulator:
                         "status": "not_enough_profiles",
                     }
 
-                # Limit rozmiaru księgi: bez niego symulator rośnie bez końca i zapełnia wolumen bazy
-                max_blocks = _max_simulated_blocks()
-                if max_blocks:
-                    last_idx = conn.execute("SELECT MAX(block_index) AS m FROM chlopocoin_blocks").fetchone()["m"] or 0
-                    if last_idx >= max_blocks:
-                        return {
-                            "transactions_count": 0,
-                            "status": "block_limit_reached",
-                            "max_blocks": max_blocks,
-                        }
+                # Limit rozmiaru bazy: bez niego symulator rósł bez końca i zapełnił wolumen
+                if db_limit_reached():
+                    if self._is_running:
+                        logger.warning(
+                            "Baza zajmuje %.2f%% wolumenu (limit %g%%), symulator kończy pracę.",
+                            db_volume_usage_pct(),
+                            _max_db_pct(),
+                        )
+                    self._is_running = False
+                    return {
+                        "transactions_count": 0,
+                        "status": "db_limit_reached",
+                        "max_db_pct": _max_db_pct(),
+                    }
 
                 # 2. Wczytaj obecny stan cyklu i puli
                 state = self._load_state(conn)
@@ -463,6 +487,8 @@ class ChlopchainEconomySimulator:
                 "total_generated_profiles": self._total_generated_profiles,
                 "last_profile_created_time": self._last_profile_created_time,
                 "tps_range": f"{self._min_tps}-{self._max_tps} TPS",
+                "db_volume_usage_pct": round(db_volume_usage_pct(), 2),
+                "max_db_pct": _max_db_pct(),
                 "current_cycle": cycle_num,
                 "current_day": day_num,
                 "daily_pool_initial": unserved_cnt + served_today_cnt,
