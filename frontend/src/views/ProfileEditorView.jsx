@@ -6,13 +6,12 @@ import { isFemaleName, mergeUniqueSkills, normalizeText } from "../utils/text";
 const DEFAULT_CAN_SUGGESTIONS = ["qa", "it", "związki", "relacje męsko-damskie", "ux/ui", "finanse"];
 const DEFAULT_NEED_SUGGESTIONS = ["finanse", "sdlc", "realizacja pomysłów", "it", "podatki b2b", "angielski"];
 
-const EDITOR_TABS = [
+const EDITOR_SECTIONS = [
   { key: "skills", label: "Umiejętności" },
   { key: "location", label: "Lokalizacja" },
   { key: "contact", label: "Kontakt" },
   { key: "bio", label: "O mnie" },
-  { key: "stats", label: "🪙 Portfel Coinów" },
-  { key: "auth", label: "Dane logowania" },
+  { key: "auth", label: "Konto" },
 ];
 
 export function ProfileEditorView({
@@ -28,6 +27,7 @@ export function ProfileEditorView({
   onStatusChange,
   onSavingChange,
   onShowMobileSaveChange,
+  onOpenWallet,
 }) {
   const [editingId, setEditingId] = useState(myProfile ? myProfile.id : null);
   const isLoggedIn = Boolean(myProfile || editingId);
@@ -70,7 +70,6 @@ export function ProfileEditorView({
   const [feedback, setFeedback] = useState({ message: "", isError: false });
 
   const formRef = useRef(null);
-  const tabRefs = useRef({});
   const loginEmailRef = useRef(null);
   const loginPasswordRef = useRef(null);
   const nameInputRef = useRef(null);
@@ -81,25 +80,6 @@ export function ProfileEditorView({
   const deleteTriggerRef = useRef(null);
   const deletePwInputRef = useRef(null);
   const deleteConfirmBtnRef = useRef(null);
-
-  // Chłopocoin stats
-  const [chlopocoinStats, setChlopocoinStats] = useState(null);
-  const [loadingStats, setLoadingStats] = useState(false);
-  const [visibleProfileBlocksCount, setVisibleProfileBlocksCount] = useState(6);
-
-  useEffect(() => {
-    if (activeTab === "stats" && editingId) {
-      setLoadingStats(true);
-      apiGet(`/api/profiles/${editingId}/chlopocoin-stats`)
-        .then((data) => {
-          setChlopocoinStats(data);
-          setLoadingStats(false);
-        })
-        .catch(() => {
-          setLoadingStats(false);
-        });
-    }
-  }, [activeTab, editingId]);
 
   const reportStatus = (message, isError = false, mobileShort = null, badField = "") => {
     setInvalidField(isError ? badField : "");
@@ -206,21 +186,6 @@ export function ProfileEditorView({
     requestAnimationFrame(() => {
       ref.current?.focus();
     });
-  };
-
-  const handleTabKeyDown = (e, idx) => {
-    let nextIdx = null;
-    if (e.key === "ArrowRight") nextIdx = (idx + 1) % EDITOR_TABS.length;
-    else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + EDITOR_TABS.length) % EDITOR_TABS.length;
-    else if (e.key === "Home") nextIdx = 0;
-    else if (e.key === "End") nextIdx = EDITOR_TABS.length - 1;
-
-    if (nextIdx !== null) {
-      e.preventDefault();
-      const nextKey = EDITOR_TABS[nextIdx].key;
-      setActiveTab(nextKey);
-      tabRefs.current[nextKey]?.focus();
-    }
   };
 
   const commitCanHelp = () => {
@@ -632,30 +597,27 @@ export function ProfileEditorView({
             </div>
           )}
 
-          <div className="profile-tabs" role="tablist" aria-label="Sekcje profilu">
-            {EDITOR_TABS.map((tab, idx) => {
-              const isSelected = activeTab === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  ref={(el) => {
-                    tabRefs.current[tab.key] = el;
-                  }}
-                  id={`editor-tab-${tab.key}`}
-                  type="button"
-                  role="tab"
-                  tabIndex={isSelected ? 0 : -1}
-                  aria-selected={isSelected}
-                  aria-controls={`editor-panel-${tab.key}`}
-                  className={`profile-tab ${isSelected ? "is-active" : ""}`}
-                  onClick={() => setActiveTab(tab.key)}
-                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+          <nav className="editor-jump-nav" aria-label="Sekcje profilu">
+            {EDITOR_SECTIONS.map((section) => (
+              <a key={section.key} href={`#editor-panel-${section.key}`} className="editor-jump-link">
+                {section.label}
+              </a>
+            ))}
+            {editingId && (
+              <a
+                href={`/profil/${editingId}`}
+                className="editor-jump-link editor-jump-wallet"
+                id="editor-link-wallet"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !onOpenWallet) return;
+                  e.preventDefault();
+                  onOpenWallet(editingId);
+                }}
+              >
+                Portfel i historia pomocy →
+              </a>
+            )}
+          </nav>
 
           <form
             ref={formRef}
@@ -664,14 +626,11 @@ export function ProfileEditorView({
             noValidate
             onSubmit={handleSubmit}
           >
-            {/* Zakładka 1 (frontowa dla profilu): Umiejętności */}
-            <div
-              id="editor-panel-skills"
-              role="tabpanel"
-              aria-labelledby="editor-tab-skills"
-              className="profile-tab-panel"
-              hidden={activeTab !== "skills"}
-            >
+            <section id="editor-panel-skills" className="editor-section" aria-labelledby="editor-section-skills">
+              <div className="editor-section-head">
+                <h2 className="editor-section-title" id="editor-section-skills">Umiejętności</h2>
+                <p className="editor-section-desc">Imię oraz to, w czym pomagasz i czego szukasz.</p>
+              </div>
               <div className="sheet-line">
                 <label htmlFor="field-name" className="sheet-label">
                   Imię:
@@ -847,16 +806,13 @@ export function ProfileEditorView({
                   </div>
                 )}
               </div>
-            </div>
+            </section>
 
-            {/* Zakładka 2: Lokalizacja */}
-            <div
-              id="editor-panel-location"
-              role="tabpanel"
-              aria-labelledby="editor-tab-location"
-              className="profile-tab-panel"
-              hidden={activeTab !== "location"}
-            >
+            <section id="editor-panel-location" className="editor-section" aria-labelledby="editor-section-location">
+              <div className="editor-section-head">
+                <h2 className="editor-section-title" id="editor-section-location">Lokalizacja</h2>
+                <p className="editor-section-desc">Miasto pomaga znaleźć chłopów w okolicy.</p>
+              </div>
               <div className="sheet-line sheet-line-wrap">
                 <label className="sheet-label" htmlFor="field-share-location">
                   Udostępnianie:
@@ -947,7 +903,7 @@ export function ProfileEditorView({
                     <button
                       key={c.name}
                       type="button"
-                      className={`skill-suggestion-chip ${
+                      className={`suggestion-btn ${
                         locationName.toLowerCase() === c.name.toLowerCase() ? "is-active" : ""
                       }`}
                       onClick={() => {
@@ -971,16 +927,13 @@ export function ProfileEditorView({
                   Współrzędne na mapie: {lat.toFixed(4)}° N, {lng.toFixed(4)}° E
                 </div>
               )}
-            </div>
+            </section>
 
-            {/* Zakładka 3: Kontakt */}
-            <div
-              id="editor-panel-contact"
-              role="tabpanel"
-              aria-labelledby="editor-tab-contact"
-              className="profile-tab-panel"
-              hidden={activeTab !== "contact"}
-            >
+            <section id="editor-panel-contact" className="editor-section" aria-labelledby="editor-section-contact">
+              <div className="editor-section-head">
+                <h2 className="editor-section-title" id="editor-section-contact">Kontakt</h2>
+                <p className="editor-section-desc">Opcjonalnie. Wiadomości na bronecie działają bez tego.</p>
+              </div>
               <div className="sheet-line">
                 <label htmlFor="field-contact" className="sheet-label">
                   Kontakt <span className="label-sub">(opcjonalnie):</span>
@@ -997,16 +950,13 @@ export function ProfileEditorView({
                   onChange={(e) => setContact(e.target.value)}
                 />
               </div>
-            </div>
+            </section>
 
-            {/* Zakładka 3: O mnie */}
-            <div
-              id="editor-panel-bio"
-              role="tabpanel"
-              aria-labelledby="editor-tab-bio"
-              className="profile-tab-panel"
-              hidden={activeTab !== "bio"}
-            >
+            <section id="editor-panel-bio" className="editor-section" aria-labelledby="editor-section-bio">
+              <div className="editor-section-head">
+                <h2 className="editor-section-title" id="editor-section-bio">O mnie</h2>
+                <p className="editor-section-desc">Kilka zdań o sobie.</p>
+              </div>
               <div className="sheet-block">
                 <label htmlFor="field-bio" className="sheet-label">
                   O mnie <span className="label-sub">(opcjonalnie):</span>
@@ -1028,134 +978,13 @@ export function ProfileEditorView({
                   }}
                 />
               </div>
-            </div>
+            </section>
 
-            {/* Zakładka 5: Statystyki i Chłopocoin (Ekonomia Blockchain) */}
-            <div
-              id="editor-panel-stats"
-              role="tabpanel"
-              aria-labelledby="editor-tab-stats"
-              className="profile-tab-panel"
-              hidden={activeTab !== "stats"}
-            >
-              <div className="stats-hero-card" id="stats-hero-coin-card">
-                <div className="stats-hero-icon" aria-hidden="true">🪙</div>
-                <div className="stats-hero-info">
-                  <div className="stats-hero-label">Twoje saldo w sieci Chłopchain:</div>
-                  <div className="stats-hero-balance">
-                    <span id="stats-coin-balance" className="coin-balance-big">
-                      {chlopocoinStats?.balance ?? (myProfile?.chlopocoin_balance || 0)}
-                    </span>
-                    <span className="coin-currency">Chłopocoinów (CC)</span>
-                  </div>
-                  <p className="stats-hero-sub">
-                    Ekonomia Blockchain Bronet (Proof of Chłop Help). Autentyczny konsensus 2/2 — każdy coin powstaje z realnej, obustronnie potwierdzonej pomocy między chłopami.
-                  </p>
-                </div>
+            <section id="editor-panel-auth" className="editor-section" aria-labelledby="editor-section-auth">
+              <div className="editor-section-head">
+                <h2 className="editor-section-title" id="editor-section-auth">Konto i logowanie</h2>
+                <p className="editor-section-desc">E-mail, hasło i rola konta.</p>
               </div>
-
-              <div className="stats-metrics-grid">
-                <div className="stat-metric-card">
-                  <div className="metric-val" id="stats-metric-balance">
-                    🪙 {chlopocoinStats?.balance ?? (myProfile?.chlopocoin_balance || 0)} CC
-                  </div>
-                  <div className="metric-desc">Saldo Chłopocoinów</div>
-                </div>
-
-                <div className="stat-metric-card">
-                  <div className="metric-val" id="stats-metric-completed">
-                    🤝 {chlopocoinStats?.completed_helps ?? 0}
-                  </div>
-                  <div className="metric-desc">Zatwierdzone wymiany (2/2)</div>
-                </div>
-
-                <div className="stat-metric-card">
-                  <div className="metric-val" id="stats-metric-pending">
-                    ⏳ {chlopocoinStats?.waiting_for_them_count ?? 0}
-                  </div>
-                  <div className="metric-desc">Czeka na potwierdzenie</div>
-                </div>
-              </div>
-
-              <div className="stats-blockchain-ledger" id="stats-blocks-ledger">
-                <h4 className="ledger-title">⛓️ Księga Rozproszona Chłopchain (Wykopane bloki)</h4>
-                {loadingStats ? (
-                  <p className="label-sub">Synchronizacja łańcucha bloków...</p>
-                ) : chlopocoinStats?.blocks && chlopocoinStats.blocks.length > 0 ? (
-                  <div className="ledger-table-wrap">
-                    <table className="ledger-table">
-                      <thead>
-                        <tr>
-                          <th>Blok</th>
-                          <th>Partner w pomocy</th>
-                          <th>Hash bloku (SHA-256)</th>
-                          <th>Data</th>
-                          <th>Nagroda</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {chlopocoinStats.blocks.slice(0, visibleProfileBlocksCount).map((b) => (
-                          <tr key={b.block_index}>
-                            <td><strong>#{b.block_index}</strong></td>
-                            <td>{b.partner_name}</td>
-                            <td><code className="block-hash">{b.block_hash ? `${b.block_hash.slice(0, 16)}...` : ""}</code></td>
-                            <td>{b.created_at ? new Date(b.created_at).toLocaleDateString() : "—"}</td>
-                            <td><span className="badge badge-success">+1 🪙 CC</span></td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-
-                    {chlopocoinStats.blocks.length > 6 && (
-                      <div className="load-more-ledger-bar">
-                        <span className="load-more-counter">
-                          Wyświetlono {Math.min(visibleProfileBlocksCount, chlopocoinStats.blocks.length)} z {chlopocoinStats.blocks.length} wykopanych bloków
-                        </span>
-                        <div className="load-more-btn-group">
-                          {visibleProfileBlocksCount < chlopocoinStats.blocks.length && (
-                            <button
-                              type="button"
-                              id="btn-load-more-profile-blocks"
-                              className="btn btn-secondary btn-sm"
-                              onClick={() => setVisibleProfileBlocksCount((prev) => prev + 6)}
-                            >
-                              Pokaż więcej bloków (+6)
-                            </button>
-                          )}
-                          {visibleProfileBlocksCount > 6 && (
-                            <button
-                              type="button"
-                              className="btn btn-outline btn-sm"
-                              onClick={() => setVisibleProfileBlocksCount(6)}
-                            >
-                              Zwiń do 6
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="ledger-empty-box">
-                    <p className="ledger-empty-title">
-                      Brak wykopanych bloków w Twoim portfelu.
-                    </p>
-                    <p className="label-sub">
-                      Gdy zmatchujesz się z innym chłopem i po udanej pomocy <strong>obaj klikniecie coina na swoich profilach</strong>, Chłopchain zatwierdzi blok i obaj otrzymacie po 1 Chłopocoinie!
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Zakładka 6: Dane logowania */}
-            <div
-              id="editor-panel-auth"
-              role="tabpanel"
-              aria-labelledby="editor-tab-auth"
-              className="profile-tab-panel"
-              hidden={activeTab !== "auth"}
-            >
               {isLoggedIn && (
                 <div className="sheet-line sheet-line-wrap" id="account-role-row">
                   <span className="sheet-label">Rola konta:</span>
@@ -1276,18 +1105,12 @@ export function ProfileEditorView({
                   </button>
                 </div>
               )}
-            </div>
+            </section>
 
             <div className="form-actions">
-              {activeTab !== "stats" ? (
-                <button type="submit" className="btn btn-primary" disabled={isSubmitting || isDeleting}>
+              <button type="submit" className="btn btn-primary" disabled={isSubmitting || isDeleting}>
                   {editingId ? "Zapisz zmiany w profilu" : "Zapisz profil"}
                 </button>
-              ) : (
-                <span className="stats-tab-readonly-hint">
-                  🪙 Statystyki Chłopchain są aktualizowane automatycznie w czasie rzeczywistym.
-                </span>
-              )}
               <span
                 id="editor-feedback"
                 className={`save-feedback ${feedback.isError ? "is-error" : ""}`}

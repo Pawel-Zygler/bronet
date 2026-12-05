@@ -52,7 +52,7 @@ test.describe("Zakładka Osiągnięcia (/osiagniecia)", () => {
       // Pigułka punktów w nagłówku
       const achPill = page.locator("#detail-achievement-pill");
       await expect(achPill).toBeVisible();
-      await expect(achPill).toContainText("PKT");
+      await expect(achPill).toContainText("pkt");
 
       // Zakładka Osiągnięcia w profilu
       const achTab = page.locator("#detail-tab-achievements");

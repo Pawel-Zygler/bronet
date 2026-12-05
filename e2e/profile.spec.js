@@ -72,7 +72,7 @@ test.describe("Zakładka Profil (/profil) & Profil Chłopa (/profil/:id)", () =>
         await page.locator("#login-password").fill(testPw);
         await page.locator("#login-password").press("Enter");
 
-        await expect(page.locator("#editor-tab-skills")).toHaveAttribute("aria-selected", "true");
+        await expect(page.locator("#editor-panel-skills")).toBeVisible();
 
         // 5. Usunięcie własnego profilu
         await page.getByRole("button", { name: "Usuń profil" }).click();
@@ -188,20 +188,20 @@ test.describe("Zakładka Profil (/profil) & Profil Chłopa (/profil/:id)", () =>
       await expect(page.locator("#chlopocoin-settled-box")).toBeVisible();
       await expect(page.locator("#chlopocoin-settled-box")).toContainText("Chłopocoin przyznany obu profilom (2/2)");
 
-      // 7. Weryfikacja Mirka: przechodzi do swojego profilu i otwiera zakładkę 'Statystyki'
+      // 7. Weryfikacja Mirka: z edytora profilu przechodzi do swojego portfela
       await page.goto("/profil");
-      const statsTabB = page.locator("#editor-tab-stats");
-      await expect(statsTabB).toBeVisible();
-      await statsTabB.click();
+      const walletLinkB = page.locator("#editor-link-wallet");
+      await expect(walletLinkB).toBeVisible();
+      await walletLinkB.click();
 
       // Saldo Mirka wynosi co najmniej 1 CC (otrzymał monetę za konsensus)
-      await expect(page.locator("#editor-panel-stats")).toBeVisible();
-      const coinBalanceB = page.locator("#stats-coin-balance");
+      await expect(page.locator("#detail-panel-wallet")).toBeVisible();
+      const coinBalanceB = page.locator("#detail-wallet-balance");
       await expect(coinBalanceB).toBeVisible();
       await expect(coinBalanceB).toHaveText(/^[1-9]\d*$/);
 
       // W księdze bloków Mirka widnieje Wojtek z nagrodą +1 CC
-      const ledgerB = page.locator("#stats-blocks-ledger");
+      const ledgerB = page.locator("#detail-blocks-ledger");
       await expect(ledgerB).toBeVisible();
       await expect(ledgerB).toContainText(userA.name);
       await expect(ledgerB).toContainText("+1 🪙 CC");
@@ -234,7 +234,7 @@ test.describe("Zakładka Profil (/profil) & Profil Chłopa (/profil/:id)", () =>
       // Zakładka 'Portfel Coinów' jest obecna w liście zakładek profilu
       const walletTab = page.locator("#detail-tab-wallet");
       await expect(walletTab).toBeVisible();
-      await expect(walletTab).toContainText("Portfel Coinów");
+      await expect(walletTab).toContainText("Portfel");
 
       // 3. Przełączenie do zakładki Portfel Coinów
       await walletTab.click();

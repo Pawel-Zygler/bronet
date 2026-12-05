@@ -9,9 +9,9 @@ test.describe("Zakładka Dopasowania (/dopasowania)", () => {
       await page.goto("/dopasowania");
       await expect(page.locator("#nav-link-search")).toHaveAttribute("aria-current", "page");
       await expect(page).toHaveURL("/dopasowania");
-      await expect(page.locator("#matching-heading")).toHaveText("Chłop Help Auto-Matching");
+      await expect(page.locator("#matching-heading")).toHaveText("Dopasowani do Ciebie");
 
-      // 2. Weryfikacja przycisków kategorii (Wzajemna pomoc 1:1, Mogą pomóc, Możesz pomóc)
+      // 2. Weryfikacja przycisków kategorii (Wymiana 1:1, Pomogą Ci, Ty pomożesz)
       const tabMutual = page.locator("#tab-mutual");
       const tabTheyHelp = page.locator("#tab-they-help");
       const tabIHelp = page.locator("#tab-i-help");
@@ -19,7 +19,8 @@ test.describe("Zakładka Dopasowania (/dopasowania)", () => {
       await expect(tabMutual).toBeVisible();
       await expect(tabTheyHelp).toBeVisible();
       await expect(tabIHelp).toBeVisible();
-      await expect(tabMutual).toHaveAttribute("aria-selected", "true");
+      // Otwiera się pierwsza niepusta kategoria
+      await expect(page.locator('.matching-category-nav [aria-selected="true"]')).toHaveCount(1);
 
       // 3. Sprawdzenie selektora demo profilu dla niezalogowanego użytkownika
       const demoSelect = page.locator("#demo-profile-select");
@@ -98,7 +99,7 @@ test.describe("Zakładka Dopasowania (/dopasowania)", () => {
       // Bogdan (User B) jest widoczny w dopasowaniach 1:1
       const cardB = page.locator(".match-card", { hasText: userB.name });
       await expect(cardB).toBeVisible();
-      await expect(cardB.locator(".badge-mutual")).toContainText("Wzajemna pomoc 1:1");
+      await expect(cardB.locator(".badge-mutual")).toContainText("Wymiana 1:1");
       await expect(cardB).toContainText(skillMutualB); // On pomoże z
       await expect(cardB).toContainText(skillMutualA); // Ty zaoferujesz
 

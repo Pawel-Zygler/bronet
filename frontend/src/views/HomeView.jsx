@@ -1,8 +1,15 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ProfileCard } from "../components/ProfileCard";
 import { normalizeText } from "../utils/text";
 import { paginate } from "../utils/pagination";
 import { ViewModeToggle } from "../components/ViewModeToggle";
+import { countMatches, profileCompleteness, sortByMatch } from "../utils/matching";
+
+export const SEARCH_MODES = [
+  { key: "all", label: "Wszyscy" },
+  { key: "can_help", label: "Kto mi pomoże" },
+  { key: "need_help", label: "Komu ja pomogę" },
+];
 
 export function HomeView({
   searchQuery,
@@ -18,6 +25,7 @@ export function HomeView({
   onSearchSubmit,
   onOpenProfile,
   onNavigate,
+  onMessage,
 }) {
   const inputRef = useRef(null);
   const resultsRef = useRef(null);
@@ -61,10 +69,14 @@ export function HomeView({
 
   const modeLabel =
     searchMode === "can_help"
-      ? "w sekcji „Umiem”"
+      ? "wśród tych, którzy pomagają"
       : searchMode === "need_help"
-        ? "w sekcji „Potrzebuję”"
+        ? "wśród tych, którzy szukają pomocy"
         : "";
+
+  const sortedProfiles = useMemo(() => sortByMatch(profiles, myProfile), [profiles, myProfile]);
+  const matchCounts = useMemo(() => countMatches(profiles, myProfile), [profiles, myProfile]);
+  const completeness = profileCompleteness(myProfile);
 
   const shouldShowResults = Boolean(
     trimmedQuery || isCompactView || searchError || (profiles && profiles.length > 0)
@@ -76,7 +88,7 @@ export function HomeView({
     startIndex,
     endIndex,
     pageItems: pagedProfiles,
-  } = paginate(profiles, currentPage);
+  } = paginate(sortedProfiles, currentPage);
 
   const handlePageChange = (newPage) => {
     setCurrentPage(newPage);
@@ -93,19 +105,15 @@ export function HomeView({
       className={`view view-animate ${isCompactView ? "is-compact-mode" : ""}`}
       aria-labelledby="home-heading"
     >
-      <div className={`hero ${isCompactView ? "is-compact" : ""}`}>
+      <header className="home-header">
         <h1 className="hero-title" id="home-heading">
           Jeden chłop pomaga drugiemu
         </h1>
-        {!isCompactView && (
-          <p className="hero-subtitle">
-            chłop pomaga chłopu za free, aby sobie chłopy pomagały nawzajem
-            <br />
-            <br />
-            no women. no money. no bs
-          </p>
-        )}
-      </div>
+        <p className="hero-subtitle">
+          Wpisz, z czym potrzebujesz pomocy albo w czym możesz pomóc. Wymiana 1:1, za free.{" "}
+          <span className="hero-manifesto">No women. No money. No bs.</span>
+        </p>
+      </header>
 
       <div className="search-section">
         <form role="search" aria-label="Wyszukiwarka profili" onSubmit={handleFormSubmit}>
@@ -128,8 +136,8 @@ export function HomeView({
               type="search"
               id="search-input"
               className="search-input"
-              aria-label="Szukaj po umiejętnościach, imieniu lub e-mailu"
-              placeholder="Szukaj po umiejętnościach, imieniu lub e-mailu (np. qa, it, finanse)..."
+              aria-label="Szukaj umiejętności albo chłopa po imieniu"
+              placeholder="np. hydraulika, excel, trening siłowy"
               enterKeyHint="search"
               autoComplete="off"
               value={searchQuery}
@@ -159,19 +167,18 @@ export function HomeView({
               </button>
             )}
           </div>
+          <button type="submit" className="btn btn-primary search-submit">
+            Szukaj
+          </button>
         </form>
 
-        <div className="filter-bar" role="group" aria-label="Filtruj zakres wyszukiwania">
-          {[
-            { key: "all", label: "Wszystkie" },
-            { key: "can_help", label: "Umiem (kto pomoże)" },
-            { key: "need_help", label: "Potrzebuję (kto szuka)" },
-          ].map((item) => (
+        <div className="segmented filter-bar" role="group" aria-label="Filtruj zakres wyszukiwania">
+          {SEARCH_MODES.map((item) => (
             <button
               key={item.key}
               type="button"
               aria-pressed={searchMode === item.key}
-              className={`filter-pill ${searchMode === item.key ? "is-active" : ""}`}
+              className={`segmented-btn ${searchMode === item.key ? "is-active" : ""}`}
               onClick={() => onSearchChange(searchQuery, item.key)}
             >
               {item.label}
@@ -200,27 +207,8 @@ export function HomeView({
         )}
       </div>
 
-      {myProfile && onNavigate && (
-        <a
-          href="/dopasowania"
-          id="link-matches"
-          className="matches-callout"
-          onClick={(e) => {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-            e.preventDefault();
-            onNavigate("/dopasowania");
-          }}
-        >
-          <span>
-            <strong>Dopasowani do Ciebie</strong>
-            <span className="matches-callout-sub">
-              Kto pomoże Ci w tym, czego szukasz, i komu Ty możesz pomóc
-            </span>
-          </span>
-          <span aria-hidden="true">→</span>
-        </a>
-      )}
-
+      <div className="home-layout">
+      <div className="home-results">
       {shouldShowResults && (
         <div className={`search-results-wrap ${isSearching ? "is-loading" : ""}`}>
           <div className="results-toolbar">
@@ -229,8 +217,8 @@ export function HomeView({
               {isSearching && profiles.length === 0
                 ? "Szukanie..."
                 : trimmedQuery
-                  ? `Znalezione profile: ${profiles.length}`
-                  : `Wszystkie profile: ${profiles.length}`}
+                  ? `Znalezieni chłopi: ${profiles.length}`
+                  : `Wszyscy chłopi: ${profiles.length}`}
               {totalPages > 1 && ` (strona ${safePage} z ${totalPages})`}
             </span>
             <span className="active-filter-hint">
@@ -390,6 +378,7 @@ export function HomeView({
                   searchMode={searchMode}
                   onOpenProfile={onOpenProfile}
                   onSelectSkill={handleCardSkillClick}
+                  onMessage={onMessage}
                 />
               ))}
             </div>
@@ -431,6 +420,76 @@ export function HomeView({
           )}
         </div>
       )}
+      </div>
+
+      {myProfile && (
+        <aside className="home-sidebar" aria-label="Twoje dopasowania i profil">
+          <section className="side-card" id="matches-summary">
+            <h2 className="side-card-title">Dopasowani do Ciebie</h2>
+            <div className="match-counts">
+              <span className="match-count is-mutual">
+                <strong>{matchCounts.mutual}</strong> wymiana 1:1
+              </span>
+              <span className="match-count">
+                <strong>{matchCounts.helps_me}</strong> pomogą Ci
+              </span>
+              <span className="match-count">
+                <strong>{matchCounts.i_help}</strong> Ty pomożesz
+              </span>
+            </div>
+            <p className="side-card-text">
+              Wymiana 1:1 pojawia się, gdy ktoś umie to, czego szukasz, i szuka tego, co Ty umiesz.
+            </p>
+            {onNavigate && (
+              <a
+                href="/dopasowania"
+                id="link-matches"
+                className="side-card-link"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
+                  onNavigate("/dopasowania");
+                }}
+              >
+                Pokaż wszystkie dopasowania →
+              </a>
+            )}
+          </section>
+
+          {completeness.percent < 100 && (
+            <section className="side-card" id="profile-completeness">
+              <h2 className="side-card-title">Twój profil</h2>
+              <div
+                className="progress-track"
+                role="progressbar"
+                aria-valuenow={completeness.percent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Uzupełnienie profilu"
+              >
+                <div className="progress-fill" style={{ width: `${completeness.percent}%` }} />
+              </div>
+              <p className="side-card-text">
+                Uzupełniony w {completeness.percent}%. Brakuje: {completeness.missing.join(", ")}.
+              </p>
+              {onNavigate && (
+                <a
+                  href="/profil"
+                  className="side-card-link"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
+                    onNavigate("/profil");
+                  }}
+                >
+                  Uzupełnij profil →
+                </a>
+              )}
+            </section>
+          )}
+        </aside>
+      )}
+      </div>
     </section>
   );
 }

@@ -94,14 +94,14 @@ describe("HomeView: wyszukiwarka i filtry", () => {
     render(<Harness profiles={makeProfiles(3)} initialQuery="hydraulik" />);
     const filters = within(screen.getByRole("group", { name: "Filtruj zakres wyszukiwania" }));
 
-    fireEvent.click(filters.getByRole("button", { name: "Umiem (kto pomoże)" }));
-    expect(filters.getByRole("button", { name: "Umiem (kto pomoże)" }).getAttribute("aria-pressed")).toBe("true");
-    expect(document.querySelector(".active-filter-hint").textContent).toBe("Szukasz „hydraulik” w sekcji „Umiem”");
+    fireEvent.click(filters.getByRole("button", { name: "Kto mi pomoże" }));
+    expect(filters.getByRole("button", { name: "Kto mi pomoże" }).getAttribute("aria-pressed")).toBe("true");
+    expect(document.querySelector(".active-filter-hint").textContent).toBe("Szukasz „hydraulik” wśród tych, którzy pomagają");
 
-    fireEvent.click(filters.getByRole("button", { name: "Potrzebuję (kto szuka)" }));
-    expect(document.querySelector(".active-filter-hint").textContent).toBe("Szukasz „hydraulik” w sekcji „Potrzebuję”");
+    fireEvent.click(filters.getByRole("button", { name: "Komu ja pomogę" }));
+    expect(document.querySelector(".active-filter-hint").textContent).toBe("Szukasz „hydraulik” wśród tych, którzy szukają pomocy");
 
-    fireEvent.click(filters.getByRole("button", { name: "Wszystkie" }));
+    fireEvent.click(filters.getByRole("button", { name: "Wszyscy" }));
     expect(document.querySelector(".active-filter-hint").textContent).toBe("Filtr: „hydraulik”");
   });
 
@@ -156,5 +156,48 @@ describe("HomeView: błąd pobierania", () => {
     render(<Harness profiles={[]} searchError="Internal Server Error" />);
 
     expect(screen.getByRole("alert").textContent).toContain("Nie udało się pobrać profili");
+  });
+});
+
+describe("HomeView: dopasowania zalogowanego", () => {
+  const me = { id: 99, name: "Ja", can_help: ["it"], need_help: ["hydraulika"] };
+
+  function LoggedIn({ profiles, onMessage }) {
+    return (
+      <HomeView
+        searchQuery=""
+        searchMode="all"
+        skillsCatalog={catalog}
+        profiles={profiles}
+        isSearching={false}
+        searchError=""
+        myProfile={me}
+        isCompactView={false}
+        onSearchChange={() => {}}
+        onSearchSubmit={() => {}}
+        onOpenProfile={() => {}}
+        onNavigate={() => {}}
+        onMessage={onMessage}
+      />
+    );
+  }
+
+  it("ustawia najlepiej dopasowanych na początku i liczy ich w panelu", () => {
+    const profiles = [
+      { id: 1, name: "Bez związku", can_help: ["gotowanie"], need_help: ["szachy"] },
+      { id: 2, name: "Wymiana", can_help: ["hydraulika"], need_help: ["it"] },
+    ];
+    render(<LoggedIn profiles={profiles} onMessage={() => {}} />);
+
+    expect(cards()[0].querySelector(".card-name").textContent).toBe("Wymiana");
+    expect(cards()[0].querySelector(".badge-mutual").textContent).toBe("Wymiana 1:1");
+    expect(document.querySelector("#matches-summary .match-count.is-mutual strong").textContent).toBe("1");
+  });
+
+  it("przycisk Napisz przekazuje profil", () => {
+    const onMessage = vi.fn();
+    render(<LoggedIn profiles={[{ id: 2, name: "Wymiana", can_help: [], need_help: [] }]} onMessage={onMessage} />);
+    fireEvent.click(screen.getByRole("button", { name: "Napisz" }));
+    expect(onMessage).toHaveBeenCalledWith(expect.objectContaining({ id: 2 }));
   });
 });
