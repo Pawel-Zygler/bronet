@@ -2,33 +2,35 @@ const { test, expect, loginAs } = require("./support/fixtures");
 
 test.describe("Chłopczat & Wiadomości DM", () => {
   test(
-    "smoke: global chat w lewym dolnym rogu (wysyłanie wiadomości i synchronizacja między urządzeniami)",
+    "smoke: Chłopczat na stronie Wiadomości (wysyłanie wiadomości i synchronizacja między urządzeniami)",
     { tag: ["@smoke", "@regression"] },
     async ({ browser }) => {
-      // 1. Urządzenie A (np. komputer)
-      // Okno czatu otwarte od startu na obu urządzeniach (zamiast warunkowego klikania).
-      const openChat = () => localStorage.setItem("bronet_global_chat_open", "true");
-
+      // 1. Urządzenie A (komputer) wchodzi w Wiadomości z menu
       const contextA = await browser.newContext();
-      await contextA.addInitScript(openChat);
       const pageA = await contextA.newPage();
       await pageA.goto("/");
+      await pageA.locator("#nav-link-messages").click();
+      await expect(pageA).toHaveURL("/wiadomosci");
 
       const chatWidgetA = pageA.locator("#global-chat-widget");
       await expect(chatWidgetA).toBeVisible();
 
       const chatWindowA = pageA.locator("#chat-window-content");
       await expect(chatWindowA).toBeVisible();
-      await expect(chatWindowA).toContainText("Chłopczat");
+      await expect(pageA.locator("#chat-tab-global")).toContainText("Chłopczat");
 
-      // 2. Urządzenie B (np. telefon - emulacja mobilna)
+      // Strona Wiadomości nie ma pływającego przycisku ani minimalizacji
+      await expect(pageA.locator("#btn-open-global-chat")).toHaveCount(0);
+      await expect(pageA.locator("#btn-close-global-chat")).toHaveCount(0);
+
+      // 2. Urządzenie B (telefon) wchodzi w Wiadomości z dolnego menu
       const contextB = await browser.newContext({
         viewport: { width: 375, height: 667 },
         userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15",
       });
-      await contextB.addInitScript(openChat);
       const pageB = await contextB.newPage();
       await pageB.goto("/");
+      await pageB.locator("#mobile-nav-link-messages").click();
 
       const chatWindowB = pageB.locator("#chat-window-content");
       await expect(chatWindowB).toBeVisible();
@@ -42,15 +44,12 @@ test.describe("Chłopczat & Wiadomości DM", () => {
       // Wiadomość pojawia się natychmiast na telefonie
       await expect(pageB.locator("#chat-messages-list")).toContainText(testMsg);
 
-      // Wiadomość pojawia się na komputerze w oknie czatu (synchronizacja live)
+      // Wiadomość pojawia się na komputerze (synchronizacja live)
       await expect(pageA.locator("#chat-messages-list")).toContainText(testMsg, { timeout: 10000 });
       await expect(pageA.locator("#chat-messages-list")).toContainText("ChłopMobilny");
 
-      // Test minimalizacji i ponownego otwarcia
-      await pageA.locator("#btn-close-global-chat").click();
-      await expect(pageA.locator("#btn-open-global-chat")).toBeVisible();
-      await pageA.locator("#btn-open-global-chat").click();
-      await expect(pageA.locator("#chat-window-content")).toBeVisible();
+      // Na telefonie dolne menu ma 4 pozycje
+      await expect(pageB.locator(".mobile-nav-item")).toHaveCount(4);
 
       await contextA.close();
       await contextB.close();
@@ -79,14 +78,13 @@ test.describe("Chłopczat & Wiadomości DM", () => {
         ({ user }) => {
           localStorage.setItem("bronet_my_profile_id", String(user.id));
           localStorage.setItem("bronet_my_profile_cache", JSON.stringify(user));
-          localStorage.setItem("bronet_global_chat_open", "true");
         },
         { user: profA }
       );
 
-      await page.goto("/");
+      await page.goto("/wiadomosci");
 
-      // 3. Weryfikacja responsywności okna czatu na komputerze
+      // 3. Weryfikacja rozmiaru okna czatu na komputerze
       const chatWidget = page.locator("#global-chat-widget");
       await expect(chatWidget).toBeVisible();
 
@@ -125,7 +123,8 @@ test.describe("Chłopczat & Wiadomości DM", () => {
       await expect(sendDmBtn).toBeVisible();
       await sendDmBtn.click();
 
-      // Okno czatu przełącza się na wątek DM z Bogdanem
+      // „Napisz” przenosi do Wiadomości i otwiera wątek DM z Bogdanem
+      await expect(page).toHaveURL("/wiadomosci");
       const dmThread = page.locator("#chat-dm-thread");
       await expect(dmThread).toBeVisible();
       await expect(dmThread).toContainText(profB.name);

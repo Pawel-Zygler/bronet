@@ -47,14 +47,14 @@ async function loginViaUi(page, { email, password, name }) {
   await page.locator("#login-password").fill(password);
   await page.locator("#login-password").press("Enter");
   if (name) {
-    await base.expect(page.locator(".desktop-nav")).toContainText(`Profil (${name})`);
+    await base.expect(page.locator("#profile-menu-button")).toContainText(name);
   }
 }
 
 async function logoutViaUi(page) {
-  const logoutBtn = page.locator(".desktop-nav button", { hasText: "Wyloguj" });
-  await logoutBtn.click();
-  await base.expect(logoutBtn).toHaveCount(0);
+  await page.locator("#profile-menu-button").click();
+  await page.getByRole("menuitem", { name: "Wyloguj" }).click();
+  await base.expect(page.locator("#profile-menu-button")).toHaveCount(0);
 }
 
 module.exports = { test, expect: base.expect, uniqueId, loginAs, loginViaUi, logoutViaUi, DEFAULT_PASSWORD };

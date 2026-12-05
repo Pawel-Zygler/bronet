@@ -67,7 +67,7 @@ export function RankingsView({ onOpenProfile, onNavigate }) {
             <span className="trophy-pulse-icon" aria-hidden="true">🏆</span>
             <span>Społeczność Bronet • Hall of Fame</span>
           </div>
-          <h1 id="rankings-heading">Rankingi Pomocnych Chłopów</h1>
+          <h2 id="rankings-heading">Rankingi Pomocnych Chłopów</h2>
           <p className="rankings-lead">
             Liderzy wzajemnej pomocy uszeregowani według liczby wykopanych Chłopocoinów (🪙 CC).
             Każdy coin to dowód bezinteresownego wsparcia innego chłopa potwierdzony konsensusem 2/2 w sieci Chłopchain.

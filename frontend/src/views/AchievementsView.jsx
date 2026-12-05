@@ -81,7 +81,7 @@ export function AchievementsView({ myProfile, onOpenProfile, onNavigate }) {
 
   if (loading && !data) {
     return (
-      <div className="container view-container" id="achievements-view">
+      <div className="view-container" id="achievements-view">
         <div className="loading-state">
           <div className="spinner" aria-hidden="true" />
           <p>Wczytywanie Hali Chwały &amp; Osiągnięć Chłopchaina...</p>
@@ -113,7 +113,7 @@ export function AchievementsView({ myProfile, onOpenProfile, onNavigate }) {
   });
 
   return (
-    <div className="container view-container" id="achievements-view">
+    <div className="view-container" id="achievements-view">
       {/* ================= GŁÓWNY HERO BANNER (W STYLU HALI CHWAŁY WOW) ================= */}
       <section className="achievements-hero-card" id="achievements-hero">
         <div className="achievements-hero-glow" aria-hidden="true" />
@@ -121,9 +121,9 @@ export function AchievementsView({ myProfile, onOpenProfile, onNavigate }) {
           <div className="achievements-hero-title-group">
             <span className="achievements-crest-icon" aria-hidden="true">🏆</span>
             <div>
-              <h1 className="achievements-main-heading">
+              <h2 className="achievements-main-heading">
                 Hala Chwały &amp; Osiągnięcia
-              </h1>
+              </h2>
               <p className="achievements-hero-sub">
                 Prestiżowy system odznaczeń sieci Chłopchain — zdobywaj punkty chwały,
                 odblokowuj kolejne stopnie Pierwszej Pomocy i walcz o nieśmiertelne tytuły <strong>Realm First</strong>!

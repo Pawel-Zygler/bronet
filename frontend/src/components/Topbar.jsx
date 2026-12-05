@@ -1,8 +1,101 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
+
+// Główne sekcje aplikacji. Społeczność obejmuje ranking, osiągnięcia i księgę Chłopchain.
+export const MAIN_SECTIONS = [
+  { key: "search", label: "Szukaj", path: "/" },
+  { key: "messages", label: "Wiadomości", path: "/wiadomosci" },
+  { key: "community", label: "Społeczność", path: "/rankingi" },
+];
+
+export function initials(name) {
+  const parts = String(name || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return "?";
+  const letters = parts.length === 1 ? parts[0].slice(0, 2) : parts[0][0] + parts[1][0];
+  return letters.toUpperCase();
+}
+
+function ProfileMenu({ myProfile, onNavigate, onLogout }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const rootRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onPointerDown = (e) => {
+      if (rootRef.current && !rootRef.current.contains(e.target)) setIsOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [isOpen]);
+
+  const go = (e, path) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    setIsOpen(false);
+    onNavigate(path);
+  };
+
+  const isAdmin = myProfile.role === "admin";
+
+  return (
+    <div
+      className="profile-menu"
+      ref={rootRef}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && isOpen) {
+          setIsOpen(false);
+          rootRef.current?.querySelector("button")?.focus();
+        }
+      }}
+    >
+      <button
+        type="button"
+        id="profile-menu-button"
+        className="profile-menu-button"
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
+        aria-controls="profile-menu-list"
+        onClick={() => setIsOpen((v) => !v)}
+      >
+        <span className="avatar avatar-sm" aria-hidden="true">
+          {initials(myProfile.name)}
+        </span>
+        <span className="profile-menu-name">{myProfile.name}</span>
+        {isAdmin && <span className="admin-tag">Admin</span>}
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      {isOpen && (
+        <div className="profile-menu-list" id="profile-menu-list" role="menu" aria-label="Twój profil">
+          <a role="menuitem" href={`/profil/${myProfile.id}`} onClick={(e) => go(e, `/profil/${myProfile.id}`)}>
+            Mój profil
+          </a>
+          <a role="menuitem" href="/profil" onClick={(e) => go(e, "/profil")}>
+            Edytuj profil
+          </a>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setIsOpen(false);
+              onLogout();
+            }}
+          >
+            Wyloguj
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function Topbar({
   activeNav,
   myProfile,
+  unreadCount = 0,
   onNavigate,
   onLogout,
   isEditorView,
@@ -10,8 +103,6 @@ export function Topbar({
   isSaving,
   mobileHint,
   mobileHintError,
-  isCompactView,
-  onToggleCompactView,
 }) {
   const handleLink = (e, path) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -30,98 +121,51 @@ export function Topbar({
             bronet
           </a>
 
-          <div className="topbar-right">
-            {!isEditorView && (
-              <button
-                type="button"
-                id="compact-view-toggle"
-                className={`compact-toggle-btn ${isCompactView ? "is-active" : ""}`}
-                onClick={onToggleCompactView}
-                aria-pressed={isCompactView}
-                title={isCompactView ? "Wyłącz widok kompaktowy" : "Włącz widok kompaktowy (15 profili na ekran)"}
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+          <nav className="desktop-nav" aria-label="Główna nawigacja">
+            {MAIN_SECTIONS.map((section) => {
+              const isActive = activeNav === section.key;
+              return (
+                <a
+                  key={section.key}
+                  href={section.path}
+                  id={`nav-link-${section.key}`}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`nav-link ${isActive ? "is-active" : ""}`}
+                  onClick={(e) => handleLink(e, section.path)}
                 >
-                  <line x1="3" y1="6" x2="21" y2="6" />
-                  <line x1="3" y1="12" x2="21" y2="12" />
-                  <line x1="3" y1="18" x2="21" y2="18" />
-                </svg>
-                <span className="compact-btn-text">
-                  {isCompactView ? "Kompakt (wł.)" : "Kompakt"}
-                </span>
-              </button>
-            )}
+                  {section.label}
+                  {section.key === "messages" && unreadCount > 0 && (
+                    <span className="nav-badge" aria-label={`${unreadCount} nieprzeczytane`}>
+                      {unreadCount}
+                    </span>
+                  )}
+                </a>
+              );
+            })}
+          </nav>
 
-            <nav className="desktop-nav" aria-label="Główna nawigacja">
-              <a
-                href="/"
-                aria-current={activeNav === "home" ? "page" : undefined}
-                className={`nav-link ${activeNav === "home" ? "is-active" : ""}`}
-                onClick={(e) => handleLink(e, "/")}
-              >
-                Szukaj
-              </a>
-              <a
-                href="/dopasowania"
-                aria-current={activeNav === "matches" ? "page" : undefined}
-                className={`nav-link ${activeNav === "matches" ? "is-active" : ""}`}
-                onClick={(e) => handleLink(e, "/dopasowania")}
-              >
-                Dopasowania
-              </a>
-              <a
-                href="/chlopchain"
-                id="nav-link-chlopchain"
-                data-testid="nav-link-stats"
-                aria-current={(activeNav === "chlopchain" || activeNav === "stats") ? "page" : undefined}
-                className={`nav-link ${(activeNav === "chlopchain" || activeNav === "stats") ? "is-active" : ""}`}
-                onClick={(e) => handleLink(e, "/chlopchain")}
-              >
-                Chłopchain
-              </a>
-              <a
-                href="/rankingi"
-                id="nav-link-rankings"
-                aria-current={activeNav === "rankings" ? "page" : undefined}
-                className={`nav-link ${activeNav === "rankings" ? "is-active" : ""}`}
-                onClick={(e) => handleLink(e, "/rankingi")}
-              >
-                Rankingi
-              </a>
-              <a
-                href="/osiagniecia"
-                id="nav-link-achievements"
-                aria-current={activeNav === "achievements" ? "page" : undefined}
-                className={`nav-link ${activeNav === "achievements" ? "is-active" : ""}`}
-                onClick={(e) => handleLink(e, "/osiagniecia")}
-              >
-                🏆 Osiągnięcia
-              </a>
+          <div className="topbar-right">
+            {myProfile ? (
+              <>
+                <span className="coin-pill" title="Twój portfel Chłopocoinów">
+                  <span className="coin-dot" aria-hidden="true" />
+                  {myProfile.chlopocoin_balance || 0} CC
+                </span>
+                <div className="topbar-profile-desktop">
+                  <ProfileMenu myProfile={myProfile} onNavigate={onNavigate} onLogout={onLogout} />
+                </div>
+              </>
+            ) : (
               <a
                 href="/profil"
+                id="nav-link-login"
+                className={`btn btn-primary topbar-login ${activeNav === "profile" ? "is-active" : ""}`}
                 aria-current={activeNav === "profile" ? "page" : undefined}
-                className={`nav-link ${activeNav === "profile" ? "is-active" : ""}`}
                 onClick={(e) => handleLink(e, "/profil")}
               >
-                {myProfile
-                  ? `Profil (${myProfile.name})${myProfile.role === "admin" ? " 🛡️ Admin" : ""}`
-                  : "Profil"}
+                Załóż profil lub zaloguj się
               </a>
-              {myProfile && (
-                <button type="button" className="nav-link nav-btn" onClick={onLogout}>
-                  Wyloguj
-                </button>
-              )}
-            </nav>
+            )}
 
             {isEditorView && (showMobileSave || mobileHint) && (
               <div className="mobile-top-actions">

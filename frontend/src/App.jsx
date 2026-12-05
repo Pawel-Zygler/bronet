@@ -1,16 +1,14 @@
 import React, { startTransition, useCallback, useEffect, useRef, useState } from "react";
 import { apiGet, apiSend } from "./api";
-import { GlobalChat } from "./components/GlobalChat";
 import { MobileNav } from "./components/MobileNav";
 import { Topbar } from "./components/Topbar";
 import { WowAchievementNotification } from "./components/WowAchievementNotification";
-import { AchievementsView } from "./views/AchievementsView";
-import { GlobalStatsView } from "./views/GlobalStatsView";
+import { CommunityView } from "./views/CommunityView";
 import { HomeView } from "./views/HomeView";
 import { MatchingView } from "./views/MatchingView";
+import { MessagesView } from "./views/MessagesView";
 import { ProfileDetailView } from "./views/ProfileDetailView";
 import { ProfileEditorView } from "./views/ProfileEditorView";
-import { RankingsView } from "./views/RankingsView";
 
 const STORAGE_KEY_MY_PROFILE = "bronet_my_profile_id";
 const STORAGE_KEY_MY_PROFILE_CACHE = "bronet_my_profile_cache";
@@ -29,27 +27,32 @@ function loadStoredProfile() {
   }
 }
 
-function parseRoute(pathname) {
+// Trzy główne sekcje (Szukaj, Wiadomości, Społeczność) plus profil. Stare adresy zakładek
+// społeczności zostają jako adresy jej podzakładek.
+export function parseRoute(pathname) {
   if (pathname === "/profil") {
     return { view: "editor", nav: "profile", profileId: null };
   }
   if (pathname === "/dopasowania") {
-    return { view: "matches", nav: "matches", profileId: null };
+    return { view: "matches", nav: "search", profileId: null };
+  }
+  if (pathname === "/wiadomosci") {
+    return { view: "messages", nav: "messages", profileId: null };
   }
   if (pathname === "/chlopchain" || pathname === "/statystyki" || pathname === "/mapa") {
-    return { view: "chlopchain", nav: "chlopchain", profileId: null };
+    return { view: "community", tab: "chlopchain", nav: "community", profileId: null };
   }
-  if (pathname === "/rankingi" || pathname === "/ranking") {
-    return { view: "rankings", nav: "rankings", profileId: null };
+  if (pathname === "/rankingi" || pathname === "/ranking" || pathname === "/spolecznosc") {
+    return { view: "community", tab: "rankings", nav: "community", profileId: null };
   }
   if (pathname === "/osiagniecia" || pathname === "/achievements") {
-    return { view: "achievements", nav: "achievements", profileId: null };
+    return { view: "community", tab: "achievements", nav: "community", profileId: null };
   }
   const match = pathname.match(/^\/profil\/(\d+)$/);
   if (match) {
-    return { view: "detail", nav: "", profileId: Number(match[1]) };
+    return { view: "detail", nav: "search", profileId: Number(match[1]) };
   }
-  return { view: "home", nav: "home", profileId: null };
+  return { view: "home", nav: "search", profileId: null };
 }
 
 export function App() {
@@ -74,6 +77,9 @@ export function App() {
   const [searchError, setSearchError] = useState("");
   const [searchRefreshTick, setSearchRefreshTick] = useState(0);
   const [immediateSearchTick, setImmediateSearchTick] = useState(0);
+
+  const [dmUnreadCount, setDmUnreadCount] = useState(0);
+  const [directPartner, setDirectPartner] = useState(null);
 
   const [isCompactView, setIsCompactView] = useState(() => {
     try {
@@ -170,8 +176,53 @@ export function App() {
     if (pathname === "/mapa" || pathname === "/statystyki") {
       window.history.replaceState({}, "", "/chlopchain");
       setPathname("/chlopchain");
+    } else if (pathname === "/spolecznosc") {
+      window.history.replaceState({}, "", "/rankingi");
+      setPathname("/rankingi");
     }
   }, [pathname]);
+
+  // „Napisz” na profilu otwiera rozmowę na stronie Wiadomości.
+  useEffect(() => {
+    const onOpenDm = (e) => {
+      if (e.detail && e.detail.id) {
+        setDirectPartner({
+          id: e.detail.id,
+          name: e.detail.name,
+          location_name: e.detail.location_name,
+        });
+        navigate("/wiadomosci");
+      }
+    };
+    window.addEventListener("bronet_open_dm", onOpenDm);
+    return () => window.removeEventListener("bronet_open_dm", onOpenDm);
+  }, [navigate]);
+
+  // Licznik nieprzeczytanych prywatnych wiadomości przy pozycji „Wiadomości” w menu.
+  const myProfileId = myProfile ? myProfile.id : null;
+  useEffect(() => {
+    if (!myProfileId) {
+      setDmUnreadCount(0);
+      return undefined;
+    }
+    let cancelled = false;
+    const load = () => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      apiGet("/api/dm/unread-count")
+        .then((res) => {
+          if (!cancelled && res && typeof res.unread_count === "number") {
+            setDmUnreadCount(res.unread_count);
+          }
+        })
+        .catch(() => {});
+    };
+    load();
+    const timer = setInterval(load, 15000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [myProfileId, pathname]);
 
   // Initial boot: fetch skills catalog + active profile in parallel
   useEffect(() => {
@@ -354,15 +405,16 @@ export function App() {
         isSaving={isSaving}
         mobileHint={mobileHint}
         mobileHintError={mobileHintError}
-        isCompactView={isCompactView}
-        onToggleCompactView={handleToggleCompactView}
+        unreadCount={dmUnreadCount}
       />
 
       <main
         className={`container ${
-          route.view === "chlopchain" || route.view === "stats"
+          route.view === "community" && route.tab === "chlopchain"
             ? "container-wide"
-            : ""
+            : route.view === "messages"
+              ? "container-messages"
+              : ""
         }`}
         id="app-root"
         tabIndex={-1}
@@ -377,9 +429,11 @@ export function App() {
             searchError={searchError}
             myProfile={myProfile}
             isCompactView={isCompactView}
+            onToggleCompactView={handleToggleCompactView}
             onSearchChange={handleSearchChange}
             onSearchSubmit={handleSearchSubmit}
             onOpenProfile={handleOpenProfile}
+            onNavigate={navigate}
           />
         )}
 
@@ -387,30 +441,27 @@ export function App() {
           <MatchingView
             myProfile={myProfile}
             isCompactView={isCompactView}
+            onToggleCompactView={handleToggleCompactView}
             onOpenProfile={handleOpenProfile}
             onNavigate={navigate}
             profiles={profiles}
           />
         )}
 
-        {(route.view === "chlopchain" || route.view === "stats") && (
-          <GlobalStatsView
+        {route.view === "community" && (
+          <CommunityView
+            tab={route.tab}
             myProfile={myProfile}
             onOpenProfile={handleOpenProfile}
             onNavigate={navigate}
           />
         )}
 
-        {route.view === "rankings" && (
-          <RankingsView
-            onOpenProfile={handleOpenProfile}
-            onNavigate={navigate}
-          />
-        )}
-
-        {route.view === "achievements" && (
-          <AchievementsView
+        {route.view === "messages" && (
+          <MessagesView
             myProfile={myProfile}
+            directPartner={directPartner}
+            onClearDirectPartner={() => setDirectPartner(null)}
             onOpenProfile={handleOpenProfile}
             onNavigate={navigate}
           />
@@ -459,11 +510,9 @@ export function App() {
         )}
       </main>
 
-      <GlobalChat myProfile={myProfile} onOpenProfile={handleOpenProfile} />
-
       <WowAchievementNotification myProfile={myProfile} onNavigate={navigate} />
 
-      <MobileNav activeNav={route.nav} myProfile={myProfile} onNavigate={navigate} />
+      <MobileNav activeNav={route.nav} myProfile={myProfile} unreadCount={dmUnreadCount} onNavigate={navigate} />
     </>
   );
 }

@@ -5,10 +5,9 @@ test.describe("Zakładka Dopasowania (/dopasowania)", () => {
     "otwiera zakładkę 'Dopasowania' (chłop help auto-matching), przełącza kategorie i tryb kompaktowy",
     { tag: ["@regression"] },
     async ({ page }) => {
-      await page.goto("/");
-
-      // 1. Przejście do zakładki Dopasowania z menu
-      await page.locator(".desktop-nav").getByRole("link", { name: "Dopasowania" }).click();
+      // 1. Dopasowania są częścią sekcji Szukaj, bez osobnej pozycji w menu
+      await page.goto("/dopasowania");
+      await expect(page.locator("#nav-link-search")).toHaveAttribute("aria-current", "page");
       await expect(page).toHaveURL("/dopasowania");
       await expect(page.locator("#matching-heading")).toHaveText("Chłop Help Auto-Matching");
 
@@ -85,8 +84,9 @@ test.describe("Zakładka Dopasowania (/dopasowania)", () => {
       // 2. Logowanie na profil A (Marian) w interfejsie
       await loginViaUi(page, userA);
 
-      // 3. Przejście do zakładki Dopasowania
-      await page.locator(".desktop-nav").getByRole("link", { name: "Dopasowania" }).click();
+      // 3. Przejście do dopasowań z karty „Dopasowani do Ciebie” na stronie Szukaj
+      await page.locator(".desktop-nav").getByRole("link", { name: "Szukaj", exact: true }).click();
+      await page.locator("#link-matches").click();
       await expect(page).toHaveURL("/dopasowania");
       await expect(page.locator(".matching-context-name")).toHaveText(userA.name);
 
