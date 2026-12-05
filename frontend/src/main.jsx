@@ -4,6 +4,7 @@ import { App } from "./App";
 import "./styles.css";
 import "./styles/layout.css";
 import "./styles/search.css";
+import "./styles/profile.css";
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>

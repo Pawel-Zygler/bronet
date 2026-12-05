@@ -1,13 +1,22 @@
 import React, { useEffect, useRef, useState } from "react";
 import { apiGet, apiSend } from "../api";
+import { initials } from "../components/Topbar";
+import { matchRelation } from "../utils/matching";
+import { normalizeText } from "../utils/text";
 
 const DETAIL_TABS = [
-  { key: "skills", label: "Umiejętności" },
-  { key: "wallet", label: "🪙 Portfel Coinów" },
-  { key: "achievements", label: "🏆 Osiągnięcia" },
-  { key: "contact", label: "Kontakt" },
-  { key: "bio", label: "O mnie" },
+  { key: "skills", label: "O chłopie" },
+  { key: "wallet", label: "Portfel i historia pomocy" },
+  { key: "achievements", label: "Osiągnięcia" },
 ];
+
+function openDm(profile) {
+  window.dispatchEvent(
+    new CustomEvent("bronet_open_dm", {
+      detail: { id: profile.id, name: profile.name, location_name: profile.location_name },
+    })
+  );
+}
 
 export function ProfileDetailView({
   profileId,
@@ -20,6 +29,8 @@ export function ProfileDetailView({
   onRefreshMyProfile,
   onOpenProfile,
   onNavigate,
+  initialTab = null,
+  onInitialTabUsed,
 }) {
   const [profile, setProfile] = useState(cachedProfile || null);
   const [activeTab, setActiveTab] = useState("skills");
@@ -48,11 +59,16 @@ export function ProfileDetailView({
   const [isConfirmingCoin, setIsConfirmingCoin] = useState(false);
   const [coinMessage, setCoinMessage] = useState("");
 
+  const relation = matchRelation(profile, myProfile);
+  const helpsMeSet = new Set(relation.helpsMe.map(normalizeText));
+  const iHelpSet = new Set(relation.iHelp.map(normalizeText));
+
   const isOtherProfile = Boolean(myProfile && myProfile.id && profile && profile.id && myProfile.id !== profile.id);
 
   // Pobranie profilu
   useEffect(() => {
-    setActiveTab("skills");
+    setActiveTab(initialTab || "skills");
+    if (initialTab && onInitialTabUsed) onInitialTabUsed();
     setError("");
     setCoinMessage("");
 
@@ -216,62 +232,85 @@ export function ProfileDetailView({
           </div>
         ) : profile ? (
           <>
-            <div className="profile-detail-header-row">
-              <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-                <h1 className="page-title" id="detail-heading" style={{ margin: 0 }}>
-                  {profile.name}
-                </h1>
-                {profile.role === "admin" || profile.email?.trim().toLowerCase() === "pawel.zygler@gmail.com" ? (
-                  <span className="badge-role-admin" id="detail-role-badge">🛡️ Admin</span>
-                ) : (
-                  <span className="badge-role-user" id="detail-role-badge">Chłop</span>
-                )}
-                {profile.is_test && (
-                  <span className="badge badge-test" id="detail-test-badge" title="Profil testowy, nie należy do prawdziwego użytkownika">
-                    Profil testowy
-                  </span>
-                )}
-                {isOtherProfile && (
+            <div className="profile-hero" id="detail-profile-hero">
+              <span className="avatar avatar-lg" aria-hidden="true">
+                {initials(profile.name)}
+              </span>
+              <div className="profile-hero-main">
+                <div className="profile-hero-title">
+                  <h1 className="page-title" id="detail-heading">
+                    {profile.name}
+                  </h1>
+                  {profile.role === "admin" && (
+                    <span className="admin-tag" id="detail-role-badge">Admin</span>
+                  )}
+                  {relation.kind === "mutual" && <span className="badge badge-mutual">Wymiana 1:1</span>}
+                  {relation.kind === "helps_me" && <span className="badge badge-helps-me">Pomoże Ci</span>}
+                  {relation.kind === "i_help" && <span className="badge badge-i-help">Pomożesz mu</span>}
+                  {profile.is_test && (
+                    <span className="badge badge-test" id="detail-test-badge" title="Profil testowy, nie należy do prawdziwego użytkownika">
+                      profil testowy
+                    </span>
+                  )}
+                </div>
+                {profile.location_name && <p className="profile-hero-meta">{profile.location_name}</p>}
+                <div className="profile-pills-row">
+                  <button
+                    type="button"
+                    className="coin-pill clickable-pill"
+                    id="detail-coin-pill"
+                    onClick={() => setActiveTab("wallet")}
+                    title="Otwórz portfel i historię pomocy"
+                  >
+                    <span className="coin-dot" aria-hidden="true" />
+                    <strong id="detail-profile-coins">{walletStats?.balance ?? profile.chlopocoin_balance ?? 0}</strong> CC
+                  </button>
+                  <button
+                    type="button"
+                    className="points-pill clickable-pill"
+                    id="detail-achievement-pill"
+                    onClick={() => setActiveTab("achievements")}
+                    title="Otwórz osiągnięcia"
+                  >
+                    <strong id="detail-profile-ach-points">{profileAchievements?.total_points ?? profile.achievement_points ?? 0}</strong> pkt chwały
+                  </button>
+                </div>
+              </div>
+              <div className="profile-hero-actions">
+                {isOtherProfile ? (
                   <button
                     type="button"
                     id="btn-profile-send-dm"
-                    className="btn btn-secondary btn-sm profile-dm-btn"
-                    onClick={() => {
-                      window.dispatchEvent(
-                        new CustomEvent("bronet_open_dm", {
-                          detail: {
-                            id: profile.id,
-                            name: profile.name,
-                            location_name: profile.location_name,
-                          },
-                        })
-                      );
-                    }}
-                    title={`Napisz prywatną wiadomość do ${profile.name}`}
+                    className="btn btn-primary"
+                    onClick={() => openDm(profile)}
                   >
-                    ✉️ Napisz na priv
+                    Napisz wiadomość
                   </button>
+                ) : !myProfile ? (
+                  <a
+                    href="/profil"
+                    className="btn btn-primary"
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                      e.preventDefault();
+                      onNavigate && onNavigate("/profil");
+                    }}
+                  >
+                    Załóż profil, żeby napisać
+                  </a>
+                ) : (
+                  <a
+                    href="/profil"
+                    className="btn btn-secondary"
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                      e.preventDefault();
+                      onNavigate && onNavigate("/profil");
+                    }}
+                  >
+                    Edytuj profil
+                  </a>
                 )}
-              </div>
-              <div className="profile-pills-row" style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
-                <button
-                  type="button"
-                  className="profile-coin-pill clickable-pill"
-                  id="detail-coin-pill"
-                  onClick={() => setActiveTab("wallet")}
-                  title="Kliknij, aby otworzyć portfel i historię bloków Chłopchain tego profilu"
-                >
-                  🪙 <strong id="detail-profile-coins">{walletStats?.balance ?? profile.chlopocoin_balance ?? 0}</strong> CC
-                </button>
-                <button
-                  type="button"
-                  className="profile-achievement-pill clickable-pill"
-                  id="detail-achievement-pill"
-                  onClick={() => setActiveTab("achievements")}
-                  title="Kliknij, aby otworzyć osiągnięcia i punkty chwały tego chłopa"
-                >
-                  ⭐ <strong id="detail-profile-ach-points">{profileAchievements?.total_points ?? profile.achievement_points ?? 0}</strong> PKT
-                </button>
               </div>
             </div>
 
@@ -279,18 +318,17 @@ export function ProfileDetailView({
             {isOtherProfile && (
               <div className="chlopocoin-action-card" id="chlopocoin-action-box" role="region" aria-label="Wymiana Chłopocoina">
                 <div className="chlopocoin-card-header">
-                  <span className="coin-icon-spin" aria-hidden="true">🪙</span>
                   <div>
-                    <h4 className="chlopocoin-card-title">Chłopocoin — Wzajemna Pomoc (Chłopchain)</h4>
+                    <h2 className="chlopocoin-card-title">Pomogliście sobie?</h2>
                     <p className="chlopocoin-card-desc">
-                      Ekonomia blockchain: gdy obaj przyciśniecie coina na swoich profilach, sieć zatwierdza blok i obaj otrzymujecie po <strong>+1 Chłopocoinie (CC)</strong>!
+                      Gdy obaj potwierdzicie pomoc, każdy dostaje <strong>+1 Chłopocoin (CC)</strong>, a wpis trafia do księgi Chłopchain.
                     </p>
                   </div>
                 </div>
 
                 {coinStatus.mutual_settled ? (
                   <div className="chlopocoin-status-box settled" id="chlopocoin-settled-box">
-                    <span className="badge badge-success">✓ Chłopocoin przyznany obu profilom (2/2)</span>
+                    <span className="badge badge-success">Chłopocoin przyznany obu profilom (2/2)</span>
                     <div className="blockchain-hash-info">
                       Blok Chłopchain #{coinStatus.block_index}: <code className="block-hash">{coinStatus.block_hash ? `${coinStatus.block_hash.slice(0, 18)}...` : ""}</code>
                     </div>
@@ -300,9 +338,9 @@ export function ProfileDetailView({
                   </div>
                 ) : coinStatus.confirmed_by_me && !coinStatus.confirmed_by_them ? (
                   <div className="chlopocoin-status-box pending" id="chlopocoin-pending-box">
-                    <span className="badge badge-warning">⏳ Twoje potwierdzenie zapisane (1/2)</span>
+                    <span className="badge badge-warning">Twoje potwierdzenie zapisane (1/2)</span>
                     <p className="coin-hint-text">
-                      Czekamy na potwierdzenie od chłopa <strong>{profile.name}</strong>. Gdy wejdzie na Twój profil i kliknie coina, konsensus zostanie osiągnięty!
+                      Czekamy, aż <strong>{profile.name}</strong> potwierdzi pomoc na Twoim profilu.
                     </p>
                     <button
                       type="button"
@@ -310,14 +348,14 @@ export function ProfileDetailView({
                       className="btn btn-secondary btn-sm"
                       disabled
                     >
-                      🪙 Potwierdzone z Twojej strony ✓
+                      Potwierdzone z Twojej strony
                     </button>
                   </div>
                 ) : !coinStatus.confirmed_by_me && coinStatus.confirmed_by_them ? (
                   <div className="chlopocoin-status-box ready" id="chlopocoin-ready-box">
-                    <span className="badge badge-mutual">🔥 {profile.name} już potwierdził pomoc z Tobą!</span>
+                    <span className="badge badge-mutual">{profile.name} już potwierdził pomoc z Tobą</span>
                     <p className="coin-hint-text">
-                      Kliknij poniżej, aby dobić targu (2/2) i wybić po 1 Chłopocoinie dla Was obu!
+                      Potwierdź i obaj dostaniecie po 1 Chłopocoinie.
                     </p>
                     <button
                       type="button"
@@ -326,14 +364,11 @@ export function ProfileDetailView({
                       disabled={isConfirmingCoin}
                       onClick={handleConfirmHelp}
                     >
-                      {isConfirmingCoin ? "Wybijanie bloku w blockchainie..." : "🪙 Przyznaj Chłopocoina i odbierz swój (2/2)"}
+                      {isConfirmingCoin ? "Zapisywanie..." : "Potwierdź pomoc (2/2)"}
                     </button>
                   </div>
                 ) : (
                   <div className="chlopocoin-status-box initial" id="chlopocoin-initial-box">
-                    <p className="coin-hint-text">
-                      Pomogliście sobie z tym chłopem? Potwierdź udaną pomoc, aby uruchomić konsensus Chłopchain.
-                    </p>
                     <button
                       type="button"
                       id="btn-grant-chlopocoin"
@@ -341,7 +376,7 @@ export function ProfileDetailView({
                       disabled={isConfirmingCoin}
                       onClick={handleConfirmHelp}
                     >
-                      {isConfirmingCoin ? "Zapisywanie potwierdzenia..." : "🪙 Przyznaj Chłopocoina (Potwierdź pomoc)"}
+                      {isConfirmingCoin ? "Zapisywanie potwierdzenia..." : "Potwierdź, że sobie pomogliście"}
                     </button>
                   </div>
                 )}
@@ -386,57 +421,91 @@ export function ProfileDetailView({
               className="profile-tab-panel"
               hidden={activeTab !== "skills"}
             >
-              <div className="detail-line" style={{ margin: 0 }}>
-                <strong>Imię:</strong> {profile.name}
-              </div>
-
-              {profile.location_name && (
-                <div className="detail-line" style={{ margin: 0 }}>
-                  <strong>Lokalizacja:</strong> 📍 {profile.location_name}
-                </div>
-              )}
-
-              <div className="detail-line" style={{ margin: 0 }}>
-                <strong>Umiem</strong> <span className="label-sub">(Potrafię pomóc z):</span>
-                <div style={{ marginTop: 6 }}>
+              <section className="detail-section" aria-labelledby="detail-can-heading">
+                <h2 className="detail-section-title" id="detail-can-heading">
+                  Pomoże w
+                </h2>
+                <div className="detail-tags">
                   {profile.can_help.length > 0 ? (
                     profile.can_help.map((s) => (
                       <button
                         key={s}
                         type="button"
-                        className="skill-tag"
+                        className={`skill-tag ${helpsMeSet.has(normalizeText(s)) ? "is-highlighted" : ""}`}
                         aria-label={`Szukaj osób, które umieją: ${s}`}
                         onClick={() => onJumpToSkillSearch(s, "can_help")}
                       >
                         {s}
+                        {helpsMeSet.has(normalizeText(s)) && <span className="tag-note"> · tego szukasz</span>}
                       </button>
                     ))
                   ) : (
-                    <span className="label-sub">brak wpisanych opcji</span>
+                    <span className="label-sub">brak wpisanych</span>
                   )}
                 </div>
-              </div>
+              </section>
 
-              <div className="detail-line" style={{ margin: 0 }}>
-                <strong>Potrzebuję</strong> <span className="label-sub">(Szukam pomocy z):</span>
-                <div style={{ marginTop: 6 }}>
+              <section className="detail-section" aria-labelledby="detail-need-heading">
+                <h2 className="detail-section-title" id="detail-need-heading">
+                  Szuka pomocy z
+                </h2>
+                <div className="detail-tags">
                   {profile.need_help.length > 0 ? (
                     profile.need_help.map((s) => (
                       <button
                         key={s}
                         type="button"
-                        className="skill-tag"
+                        className={`skill-tag ${iHelpSet.has(normalizeText(s)) ? "is-need-highlighted" : ""}`}
                         aria-label={`Szukaj osób potrzebujących: ${s}`}
                         onClick={() => onJumpToSkillSearch(s, "need_help")}
                       >
                         {s}
+                        {iHelpSet.has(normalizeText(s)) && <span className="tag-note"> · Ty to umiesz</span>}
                       </button>
                     ))
                   ) : (
-                    <span className="label-sub">brak wpisanych opcji</span>
+                    <span className="label-sub">brak wpisanych</span>
                   )}
                 </div>
-              </div>
+              </section>
+
+              <section className="detail-section" aria-labelledby="detail-bio-heading" id="detail-panel-bio">
+                <h2 className="detail-section-title" id="detail-bio-heading">
+                  O mnie
+                </h2>
+                {profile.bio ? (
+                  <p className="detail-bio-text">{profile.bio}</p>
+                ) : (
+                  <span className="label-sub">brak opisu</span>
+                )}
+              </section>
+
+              <section className="detail-section" aria-labelledby="detail-contact-heading" id="detail-panel-contact">
+                <h2 className="detail-section-title" id="detail-contact-heading">
+                  Kontakt
+                </h2>
+                {profile.email ? (
+                  <div className="detail-contact-box">
+                    <strong>E-mail:</strong>{" "}
+                    <a href={`mailto:${profile.email}`}>{profile.email}</a>
+                    {profile.contact && profile.contact !== profile.email && (
+                      <div>
+                        <strong>Kontakt:</strong> {profile.contact}
+                      </div>
+                    )}
+                  </div>
+                ) : profile.contact ? (
+                  <div className="detail-contact-box">
+                    <strong>Kontakt:</strong> {profile.contact}
+                  </div>
+                ) : (
+                  <p className="label-sub">
+                    {isOtherProfile
+                      ? "Najprościej napisać wiadomość w bronet."
+                      : "Brak wpisanych danych kontaktowych."}
+                  </p>
+                )}
+              </section>
             </div>
 
             {/* Zakładka 2: Portfel Coinów i Blockchain Dashboard */}
@@ -771,70 +840,6 @@ export function ProfileDetailView({
               </div>
             </div>
 
-            <div
-              id="detail-panel-contact"
-              role="tabpanel"
-              aria-labelledby="detail-tab-contact"
-              className="profile-tab-panel"
-              hidden={activeTab !== "contact"}
-            >
-              {profile.email ? (
-                <div className="detail-contact-box" style={{ marginTop: 0 }}>
-                  <strong>E-mail:</strong>{" "}
-                  <a href={`mailto:${profile.email}`} style={{ textDecoration: "underline" }}>
-                    {profile.email}
-                  </a>
-                  {profile.contact && profile.contact !== profile.email && (
-                    <div style={{ marginTop: 6 }}>
-                      <strong>Kontakt:</strong> {profile.contact}
-                    </div>
-                  )}
-                </div>
-              ) : profile.contact ? (
-                <div className="detail-contact-box" style={{ marginTop: 0 }}>
-                  <strong>Kontakt:</strong> {profile.contact}
-                </div>
-              ) : (
-                <span className="label-sub">brak wpisanych danych kontaktowych</span>
-              )}
-
-              {isOtherProfile && (
-                <div style={{ marginTop: 14 }}>
-                  <button
-                    type="button"
-                    id="btn-contact-send-dm"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => {
-                      window.dispatchEvent(
-                        new CustomEvent("bronet_open_dm", {
-                          detail: {
-                            id: profile.id,
-                            name: profile.name,
-                            location_name: profile.location_name,
-                          },
-                        })
-                      );
-                    }}
-                  >
-                    ✉️ Napisz wiadomość prywatną do {profile.name}
-                  </button>
-                </div>
-              )}
-            </div>
-
-            <div
-              id="detail-panel-bio"
-              role="tabpanel"
-              aria-labelledby="detail-tab-bio"
-              className="profile-tab-panel"
-              hidden={activeTab !== "bio"}
-            >
-              {profile.bio ? (
-                <p className="detail-bio-text">{profile.bio}</p>
-              ) : (
-                <span className="label-sub">brak opisu</span>
-              )}
-            </div>
           </>
         ) : null}
       </div>

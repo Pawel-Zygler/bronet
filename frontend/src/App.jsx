@@ -148,6 +148,9 @@ export function App() {
     }
   }, []);
 
+  // Zakładka, którą ma otworzyć widok profilu (np. portfel z edytora).
+  const [detailInitialTab, setDetailInitialTab] = useState(null);
+
   const navigate = useCallback((nextPath) => {
     if (window.location.pathname !== nextPath) {
       window.history.pushState({}, "", nextPath);
@@ -496,6 +499,10 @@ export function App() {
             onStatusChange={handleStatusChange}
             onSavingChange={setIsSaving}
             onShowMobileSaveChange={setShowMobileSave}
+            onOpenWallet={(id) => {
+              setDetailInitialTab("wallet");
+              navigate(`/profil/${id}`);
+            }}
           />
         )}
 
@@ -510,6 +517,8 @@ export function App() {
             onJumpToSkillSearch={handleJumpToSkillSearch}
             onOpenProfile={handleOpenProfile}
             onNavigate={navigate}
+            initialTab={detailInitialTab}
+            onInitialTabUsed={() => setDetailInitialTab(null)}
             onRefreshMyProfile={() => {
               if (myProfile && myProfile.id) {
                 const requestedId = myProfile.id;

@@ -1,0 +1,362 @@
+/* Profil chłopa i edytor profilu: jasny, spokojny układ */
+
+.detail-sheet {
+  max-width: 860px;
+}
+
+.profile-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 20px 22px;
+  margin: 8px 0 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.avatar-lg {
+  width: 72px;
+  height: 72px;
+  font-size: 1.4rem;
+  background: var(--ink);
+  color: #fff;
+}
+
+.profile-hero-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-hero-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-hero-title .page-title {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.profile-hero-meta {
+  margin: 4px 0 10px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.profile-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.clickable-pill {
+  border: none;
+  cursor: pointer;
+  font: inherit;
+}
+
+.clickable-pill:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.points-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--wash);
+  color: var(--ink-soft);
+  font-weight: 600;
+  font-size: 0.86rem;
+  padding: 5px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.profile-hero-actions {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-hero .badge {
+  font-size: 0.75rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.profile-hero .badge-mutual,
+.profile-hero .badge-helps-me {
+  background: var(--helps-bg);
+  color: var(--helps-text);
+}
+
+.profile-hero .badge-i-help {
+  background: var(--ihelp-bg);
+  color: var(--ihelp-text);
+}
+
+.profile-hero .badge-test {
+  background: transparent;
+  color: var(--muted-2);
+  border: 1px dashed #c9c7c0;
+  font-weight: 500;
+}
+
+/* Sekcje w zakładce "O chłopie" */
+.detail-section {
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+
+.detail-section:first-child {
+  border-top: none;
+  padding-top: 6px;
+}
+
+.detail-section-title {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag-note {
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.detail-bio-text {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+
+#view-detail .detail-contact-box {
+  margin-top: 0;
+  background: var(--wash);
+  border-color: var(--line);
+  border-radius: 10px;
+}
+
+/* Karta potwierdzenia pomocy: jasna, bez pomarańczowego gradientu */
+#view-detail .chlopocoin-action-card {
+  margin: 0 0 18px;
+  padding: 16px 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--coin-dot);
+  border-radius: var(--radius-card);
+  box-shadow: none;
+}
+
+#view-detail .chlopocoin-card-title {
+  color: var(--ink);
+}
+
+#view-detail .chlopocoin-card-desc {
+  color: var(--muted);
+}
+
+#view-detail .chlopocoin-status-box {
+  background: var(--wash);
+  border-color: var(--line);
+}
+
+#view-detail .chlopocoin-status-box.settled {
+  background: var(--helps-bg);
+  border-color: transparent;
+}
+
+#view-detail .chlopocoin-status-box.ready {
+  background: var(--ihelp-bg);
+  border-color: transparent;
+}
+
+#view-detail .btn-chlopocoin {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: none;
+}
+
+#view-detail .btn-chlopocoin:hover {
+  background: #000;
+  transform: none;
+  box-shadow: none;
+}
+
+#view-detail .profile-tabs {
+  margin-bottom: 8px;
+}
+
+@media (max-width: 640px) {
+  .profile-hero {
+    flex-wrap: wrap;
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .avatar-lg {
+    width: 56px;
+    height: 56px;
+    font-size: 1.1rem;
+  }
+
+  .profile-hero-title .page-title {
+    font-size: 1.3rem;
+  }
+
+  .profile-hero-actions {
+    width: 100%;
+  }
+
+  .profile-hero-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Edytor profilu: jedna strona z sekcjami */
+#view-editor {
+  max-width: 760px;
+}
+
+.editor-jump-nav {
+  position: sticky;
+  top: 64px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 0;
+  margin-bottom: 8px;
+  background: var(--bg, #fafaf9);
+  border-bottom: 1px solid var(--line);
+}
+
+.editor-jump-link {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  background: var(--wash);
+  text-decoration: none;
+}
+
+.editor-jump-link:hover {
+  background: var(--line);
+}
+
+.editor-jump-wallet {
+  margin-left: auto;
+  background: var(--coin-bg);
+  color: var(--coin-text);
+}
+
+.editor-section {
+  scroll-margin-top: 120px;
+  padding: 20px 22px;
+  margin-bottom: 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.editor-section-head {
+  margin-bottom: 12px;
+}
+
+.editor-section-title {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.editor-section-desc {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+#view-editor .form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  padding: 12px 0;
+  background: var(--bg, #fafaf9);
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 640px) {
+  .editor-jump-nav {
+    top: 56px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .editor-jump-wallet {
+    margin-left: 0;
+    white-space: nowrap;
+  }
+
+  .editor-jump-link {
+    white-space: nowrap;
+  }
+
+  .editor-section {
+    padding: 16px;
+  }
+
+  /* Na telefonie zapis jest w górnym pasku, więc dolny pasek nie musi się przyklejać. */
+  #view-editor .form-actions {
+    position: static;
+  }
+}
+
+#view-detail .detail-top {
+  margin-bottom: 4px;
+}
+
+#view-detail .back-link {
+  margin-bottom: 0;
+}
+
+#view-editor .profile-sheet {
+  gap: 14px;
+}
+
+#view-editor .editor-section {
+  margin-bottom: 0;
+}
+
+.suggestions-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.suggestion-btn.is-active {
+  border-style: solid;
+  border-color: var(--ink);
+  color: var(--ink);
+  background: var(--wash);
+}

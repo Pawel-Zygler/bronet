@@ -90,7 +90,7 @@ describe("ProfileDetailView: Chłopocoin 2/2", () => {
       expect(el).not.toBeNull();
       return el;
     });
-    expect(ready.textContent).toContain("Mirek już potwierdził pomoc z Tobą!");
+    expect(ready.textContent).toContain("Mirek już potwierdził pomoc z Tobą");
     fireEvent.click(document.getElementById("btn-grant-chlopocoin"));
 
     await waitFor(() => expect(document.getElementById("chlopocoin-settled-box")).not.toBeNull());
