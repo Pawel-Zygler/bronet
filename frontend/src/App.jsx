@@ -322,6 +322,20 @@ export function App() {
     [navigate]
   );
 
+  // „Napisz” z karty: zalogowany przechodzi do rozmowy, gość do zakładania profilu.
+  const handleMessage = useCallback(
+    (profile) => {
+      if (!profile) return;
+      if (!myProfileIdRef.current) {
+        navigate("/profil");
+        return;
+      }
+      setDirectPartner({ id: profile.id, name: profile.name, location_name: profile.location_name });
+      navigate("/wiadomosci");
+    },
+    [navigate]
+  );
+
   const handleCacheProfile = useCallback((profile) => {
     if (profile && profile.id) {
       setProfilesCache((prev) => ({ ...prev, [profile.id]: profile }));
@@ -434,6 +448,7 @@ export function App() {
             onSearchSubmit={handleSearchSubmit}
             onOpenProfile={handleOpenProfile}
             onNavigate={navigate}
+            onMessage={handleMessage}
           />
         )}
 
